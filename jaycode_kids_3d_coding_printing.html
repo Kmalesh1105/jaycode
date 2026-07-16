@@ -1,0 +1,3080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JayCode - Kids 3D Coding & Printing Academy</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js -->
+  <script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+  <!-- OrbitControls -->
+  <script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Canvas Confetti for Celebration -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap');
+    
+    body {
+      font-family: 'Quicksand', sans-serif;
+    }
+    .font-kids {
+      font-family: 'Fredoka One', cursive;
+    }
+    /* Block Puzzle Styling with a puzzle-knob clip-path */
+    .coding-block {
+      clip-path: polygon(
+        0% 0%, 
+        30% 0%, 
+        35% 8px, 
+        55% 8px, 
+        60% 0%, 
+        100% 0%, 
+        100% calc(100% - 8px), 
+        60% calc(100% - 8px), 
+        55% 100%, 
+        35% 100%, 
+        30% calc(100% - 8px), 
+        0% calc(100% - 8px)
+      );
+      transition: all 0.2s ease-in-out;
+    }
+    .coding-block:hover {
+      transform: scale(1.03);
+    }
+
+    /* Cute Mascot Float Animation */
+    @keyframes jay-gentle-float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(1deg); }
+    }
+    .animate-jay-body {
+      animation: jay-gentle-float 3.5s ease-in-out infinite;
+    }
+
+    /* Sweep & Wipe Animation for clear workspace */
+    @keyframes wipe-shrink {
+      0% { transform: scale(1) rotate(0deg) translateX(0); opacity: 1; filter: blur(0); }
+      30% { transform: scale(1.1) rotate(-4deg); opacity: 0.9; }
+      100% { transform: scale(0) rotate(25deg) translateX(-200px); opacity: 0; filter: blur(6px); }
+    }
+    .animate-wipe {
+      animation: wipe-shrink 0.45s cubic-bezier(0.6, -0.28, 0.735, 0.045) forwards;
+    }
+
+    /* Highlight effect for Interactive Onboarding Tour */
+    .tour-highlight {
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.85);
+      position: relative;
+      z-index: 40 !important;
+    }
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-blue-50 text-slate-800 min-h-screen flex flex-col overflow-x-hidden selection:bg-blue-200">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 text-white px-6 py-4 flex flex-wrap justify-between items-center gap-4 shadow-lg border-b-4 border-blue-700 relative z-30">
+    <div class="flex items-center gap-3">
+      <!-- Cuter Chibi Stand-up Mascot Logo (Both Wings Visible) -->
+      <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-inner relative overflow-hidden border-2 border-amber-300 animate-jay-body">
+        <svg class="w-14 h-14" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Stand Perch/Branch -->
+          <line x1="20" y1="88" x2="80" y2="88" stroke="#7c2d12" stroke-width="5" stroke-linecap="round" />
+          
+          <!-- Tail feathers -->
+          <path d="M 30 75 L 14 88 L 22 92 L 38 78 Z" fill="#1e3a8a" />
+          <path d="M 35 78 L 19 92 L 27 95 L 42 81 Z" fill="#2563eb" />
+
+          <!-- Feet & Legs -->
+          <g stroke="#475569" stroke-width="3" stroke-linecap="round">
+            <line x1="45" y1="72" x2="45" y2="86" />
+            <line x1="45" y1="86" x2="38" y2="89" />
+            <line x1="45" y1="86" x2="52" y2="89" />
+            <line x1="55" y1="72" x2="55" y2="86" />
+            <line x1="55" y1="86" x2="48" y2="89" />
+            <line x1="55" y1="86" x2="62" y2="89" />
+          </g>
+
+          <!-- Back Wing (Visible in profile) -->
+          <path d="M 64 44 C 74 48, 76 62, 65 70 C 58 72, 54 65, 55 55 Z" fill="#1d4ed8" opacity="0.5" />
+
+          <!-- Chubby round body -->
+          <circle cx="50" cy="52" r="23" fill="#3b82f6" />
+
+          <!-- Head Crest -->
+          <path d="M 50 28 L 74 12 L 64 34 Z" fill="#1d4ed8" />
+          
+          <!-- White Chest Pattern -->
+          <path d="M 32 52 C 32 64, 42 74, 50 74 C 58 74, 68 64, 68 52 C 68 46, 58 46, 50 46 C 42 46, 32 46, 32 52 Z" fill="#f8fafc" />
+          
+          <!-- Dark Collar ring -->
+          <path d="M 31 50 C 36 56, 64 56, 69 50 C 68 52, 60 54, 50 54 C 40 54, 32 52, 31 50 Z" fill="#1e293b" />
+
+          <!-- Rosy Cheeks -->
+          <ellipse cx="36" cy="47" rx="3.5" ry="1.8" fill="#f43f5e" opacity="0.55" />
+          <ellipse cx="56" cy="47" rx="3.5" ry="1.8" fill="#f43f5e" opacity="0.55" />
+
+          <!-- Shiny Anime Eyes -->
+          <circle cx="38" cy="42" r="4.5" fill="#0f172a" />
+          <circle cx="36" cy="40" r="1.5" fill="#ffffff" />
+          <circle cx="54" cy="42" r="4.5" fill="#0f172a" />
+          <circle cx="52" cy="40" r="1.5" fill="#ffffff" />
+
+          <!-- Yellow Cone Beak -->
+          <polygon points="42,44 48,44 45,54" fill="#f59e0b" />
+
+          <!-- Front Wing (Detailed fold, with beautiful white wing bars) -->
+          <g>
+            <path d="M 42 52 C 32 58, 28 70, 38 76 C 45 80, 50 72, 48 62 Z" fill="#1d4ed8" />
+            <path d="M 37 62 L 46 66" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M 35 67 L 43 71" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-2xl font-kids tracking-wide flex items-center gap-2">
+          JayCode <span class="bg-amber-400 text-slate-900 text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-full border border-white">K-5 Stem Edition</span>
+        </h1>
+        <p class="text-xs text-sky-100 font-semibold">Coding, 3D Printing & Robot Simulation! 🤖🐦</p>
+      </div>
+    </div>
+
+    <!-- Main Navigation Tabs (Reordered Toy Sandbox to sit immediately after Robot Ground) -->
+    <div class="flex flex-wrap bg-blue-950/40 p-1 rounded-2xl border border-blue-400/30 gap-1">
+      <button id="tab-robot-btn" class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-white text-indigo-600 shadow-md">
+        🤖 Robot Ground
+      </button>
+      <button id="tab-sandbox-btn" class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-white hover:bg-white/10">
+        🎨 Toy Sandbox
+      </button>
+      <button id="tab-academy-btn" class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-white hover:bg-white/10">
+        🏫 Code Academy
+      </button>
+      <button id="tab-lab-btn" class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-white hover:bg-white/10">
+        🚀 3D Creator Lab
+      </button>
+      <button id="start-tour-btn" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs px-3 py-2 rounded-xl transition-all shadow-md flex items-center gap-1">
+        🎓 Tour Flight!
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main class="flex-1 flex flex-col lg:flex-row min-h-0 w-full relative z-10">
+    
+    <!-- LEFT PANEL: Coding Blocks / Drag Sandbox Panel Workspace -->
+    <section id="tour-step-left" class="w-full lg:w-[480px] bg-white border-r-4 border-blue-100 flex flex-col p-5 space-y-4 max-h-[85vh] lg:max-h-[calc(100vh-88px)] overflow-y-auto">
+      
+      <!-- Chibi Coach Jay Guidance Bubble -->
+      <div class="bg-sky-50 border-2 border-sky-200 p-4 rounded-3xl flex gap-3 items-start relative shadow-sm">
+        <div class="w-20 h-20 shrink-0 bg-white rounded-2xl p-1 shadow-md border-2 border-blue-400 animate-jay-body flex items-center justify-center">
+          <svg class="w-16 h-16" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="88" x2="80" y2="88" stroke="#7c2d12" stroke-width="5" stroke-linecap="round" />
+            <path d="M 30 75 L 14 88 L 22 92 L 38 78 Z" fill="#1e3a8a" />
+            <path d="M 35 78 L 19 92 L 27 95 L 42 81 Z" fill="#2563eb" />
+            <g stroke="#475569" stroke-width="3" stroke-linecap="round">
+              <line x1="45" y1="72" x2="45" y2="86" />
+              <line x1="45" y1="86" x2="38" y2="89" />
+              <line x1="45" y1="86" x2="52" y2="89" />
+              <line x1="55" y1="72" x2="55" y2="86" />
+              <line x1="55" y1="86" x2="48" y2="89" />
+              <line x1="55" y1="86" x2="62" y2="89" />
+            </g>
+            <path d="M 64 44 C 74 48, 76 62, 65 70 C 58 72, 54 65, 55 55 Z" fill="#1d4ed8" opacity="0.5" />
+            <circle cx="50" cy="52" r="23" fill="#3b82f6" />
+            <path d="M 50 28 L 74 12 L 64 34 Z" fill="#1d4ed8" />
+            <path d="M 32 52 C 32 64, 42 74, 50 74 C 58 74, 68 64, 68 52 C 68 46, 58 46, 50 46 C 42 46, 32 46, 32 52 Z" fill="#f8fafc" />
+            <path d="M 31 50 C 36 56, 64 56, 69 50 C 68 52, 60 54, 50 54 C 40 54, 32 52, 31 50 Z" fill="#1e293b" />
+            <ellipse cx="36" cy="47" rx="3.5" ry="1.8" fill="#f43f5e" opacity="0.55" />
+            <ellipse cx="56" cy="47" rx="3.5" ry="1.8" fill="#f43f5e" opacity="0.55" />
+            <circle cx="38" cy="42" r="4.5" fill="#0f172a" />
+            <circle cx="36" cy="40" r="1.5" fill="#ffffff" />
+            <circle cx="54" cy="42" r="4.5" fill="#0f172a" />
+            <circle cx="52" cy="40" r="1.5" fill="#ffffff" />
+            <polygon points="42,44 48,44 45,54" fill="#f59e0b" />
+            <g>
+              <path d="M 42 52 C 32 58, 28 70, 38 76 C 45 80, 50 72, 48 62 Z" fill="#1d4ed8" />
+              <path d="M 37 62 L 46 66" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M 35 67 L 43 71" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" />
+            </g>
+          </svg>
+        </div>
+        <div class="flex-1 text-sm leading-relaxed text-sky-950">
+          <strong class="text-blue-600 block font-kids">Coach Jay:</strong>
+          <p id="mascot-bubble-text">Tweet! Welcome to flight school. Let's learn how to code shapes we can export and send to any real 3D printer!</p>
+          
+          <!-- Expandable Hints System -->
+          <div id="hint-container" class="mt-2.5 hidden">
+            <button id="toggle-hint-btn" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold text-[11px] px-2.5 py-1 rounded-lg transition-all flex items-center gap-1">
+              <span>💡</span> Tap for Help Hint
+            </button>
+            <p id="level-hint-text" class="text-xs text-amber-900/90 font-medium bg-amber-50 border border-amber-200/50 p-2.5 rounded-xl mt-1.5 hidden"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Picker for Blocks (3D Print view vs Robot view) -->
+      <div id="tour-step-drawer">
+        <h3 id="drawer-title" class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+          <span>🛠️</span> Code Block Drawer
+        </h3>
+        
+        <!-- Standard 3D printing category picker -->
+        <div id="print-categories" class="grid grid-cols-2 gap-2">
+          <button id="cat-shapes-btn" class="py-2.5 px-3 bg-amber-100 hover:bg-amber-200 border-b-4 border-amber-300 rounded-xl font-bold text-xs text-amber-800 flex items-center justify-center gap-1.5 transition-all">
+            🔷 Solid Shapes
+          </button>
+          <button id="cat-transforms-btn" class="py-2.5 px-3 bg-violet-100 hover:bg-violet-200 border-b-4 border-violet-300 rounded-xl font-bold text-xs text-violet-800 flex items-center justify-center gap-1.5 transition-all">
+            ↕️ Move & Resize
+          </button>
+        </div>
+
+        <!-- Robot commands category label (visible when in Robot Tab) -->
+        <div id="robot-categories" class="hidden text-xs bg-indigo-50 text-indigo-900 px-3 py-2.5 rounded-xl border border-indigo-100 font-bold flex items-center gap-2">
+          <span>🤖</span> Drag/Click blocks below to direct your JayBot robot!
+        </div>
+      </div>
+
+      <!-- Block Palette Drawer / Sandbox Chest container -->
+      <div id="palette-and-chest-container" class="bg-slate-50 p-3 rounded-2xl border-2 border-slate-200/60 space-y-2">
+        <span id="palette-instructions-label" class="text-[10px] uppercase font-bold text-slate-400 tracking-wider block mb-1">Click a block to preview & select:</span>
+        
+        <!-- Shape Blocks (Standard 3D Print) -->
+        <div id="drawer-shapes" class="flex flex-wrap gap-2">
+          <button onclick="previewAndAdd('add_cube')" class="coding-block bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-amber-700">
+            ➕ Add Box Block
+          </button>
+          <button onclick="previewAndAdd('add_sphere')" class="coding-block bg-gradient-to-r from-orange-400 to-orange-500 hover:from-orange-500 hover:to-orange-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-orange-700">
+            ➕ Add Ball Block
+          </button>
+          <button onclick="previewAndAdd('add_cone')" class="coding-block bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-yellow-700">
+            ➕ Add Cone Block
+          </button>
+          <button onclick="previewAndAdd('add_cylinder')" class="coding-block bg-gradient-to-r from-teal-400 to-teal-500 hover:from-teal-500 hover:to-teal-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-teal-700">
+            ➕ Add Tube Block
+          </button>
+          <button onclick="previewAndAdd('add_torus')" class="coding-block bg-gradient-to-r from-fuchsia-400 to-fuchsia-500 hover:from-fuchsia-500 hover:to-fuchsia-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-fuchsia-700">
+            ➕ Add Donut Block
+          </button>
+          <button onclick="previewAndAdd('add_pyramid')" class="coding-block bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-emerald-700">
+            ➕ Add Pyramid Block
+          </button>
+        </div>
+
+        <!-- Transforms Drawer (Standard 3D Print) -->
+        <div id="drawer-transforms" class="flex flex-wrap gap-2 hidden">
+          <button onclick="previewAndAdd('move_up')" class="coding-block bg-gradient-to-r from-violet-400 to-violet-500 hover:from-violet-500 hover:to-violet-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-violet-700">
+            🚀 Lift Up (+Z)
+          </button>
+          <button onclick="previewAndAdd('move_down')" class="coding-block bg-gradient-to-r from-indigo-400 to-indigo-500 hover:from-indigo-500 hover:to-indigo-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-indigo-700">
+            🚀 Lower Down (-Z)
+          </button>
+          <button onclick="previewAndAdd('move_left_right')" class="coding-block bg-gradient-to-r from-blue-400 to-blue-500 hover:from-blue-500 hover:to-blue-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-blue-700">
+            ↔️ Slide Sideways (X)
+          </button>
+          <button onclick="previewAndAdd('move_front_back')" class="coding-block bg-gradient-to-r from-cyan-400 to-cyan-500 hover:from-cyan-500 hover:to-cyan-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-cyan-700">
+            ↕️ Slide Front/Back (Y)
+          </button>
+          <button onclick="previewAndAdd('rotate_y')" class="coding-block bg-gradient-to-r from-purple-400 to-purple-500 hover:from-purple-500 hover:to-purple-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-purple-700">
+            🔄 Spin Around (Rotate)
+          </button>
+          <button onclick="previewAndAdd('scale_shape')" class="coding-block bg-gradient-to-r from-pink-400 to-pink-500 hover:from-pink-500 hover:to-pink-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-pink-700">
+            🎈 Grow Size
+          </button>
+        </div>
+
+        <!-- Robot Coding Blocks (Visible ONLY in Robot Tab) -->
+        <div id="drawer-robot" class="flex flex-wrap gap-2 hidden">
+          <button onclick="previewAndAdd('bot_forward')" class="coding-block bg-gradient-to-r from-sky-400 to-sky-500 hover:from-sky-500 hover:to-sky-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-sky-700">
+            🤖 Drive Forward 
+          </button>
+          <button onclick="previewAndAdd('bot_backward')" class="coding-block bg-gradient-to-r from-indigo-400 to-indigo-500 hover:from-indigo-500 hover:to-indigo-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-indigo-700">
+            🤖 Reverse Gear
+          </button>
+          <button onclick="previewAndAdd('bot_left')" class="coding-block bg-gradient-to-r from-teal-400 to-teal-500 hover:from-teal-500 hover:to-teal-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-teal-700">
+            🤖 Spin Left 90°
+          </button>
+          <button onclick="previewAndAdd('bot_right')" class="coding-block bg-gradient-to-r from-fuchsia-400 to-fuchsia-500 hover:from-fuchsia-500 hover:to-fuchsia-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-fuchsia-700">
+            🤖 Spin Right 90°
+          </button>
+          <button onclick="previewAndAdd('bot_wave')" class="coding-block bg-gradient-to-r from-pink-400 to-pink-500 hover:from-pink-500 hover:to-pink-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-pink-700">
+            🤖 Wave Jay-Wings
+          </button>
+          <button onclick="previewAndAdd('bot_eyes')" class="coding-block bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-amber-700">
+            🤖 Rainbow Eyes
+          </button>
+          <button onclick="previewAndAdd('bot_chirp')" class="coding-block bg-gradient-to-r from-purple-400 to-purple-500 hover:from-purple-500 hover:to-purple-600 text-white font-bold text-xs py-2 px-3.5 flex items-center gap-1.5 shadow-md border-b-4 border-purple-700">
+            🤖 Tweet Chirp! 🔊
+          </button>
+        </div>
+
+        <!-- NEW: Toy Sandbox Chest (Visible ONLY in Drag & Drop Sandbox Tab) -->
+        <div id="drawer-sandbox" class="flex flex-col gap-3 hidden">
+          <div>
+            <span class="text-[9px] uppercase font-bold text-slate-400 tracking-wider block mb-1">🎁 Tap to drop shapes onto the board!</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="spawnSandboxShape('box')" class="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl shadow-sm">
+                📦 Box
+              </button>
+              <button onclick="spawnSandboxShape('sphere')" class="px-2.5 py-1.5 bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs rounded-xl shadow-sm">
+                🔴 Ball
+              </button>
+              <button onclick="spawnSandboxShape('cone')" class="px-2.5 py-1.5 bg-yellow-500 hover:bg-yellow-600 text-white font-bold text-xs rounded-xl shadow-sm">
+                📐 Cone
+              </button>
+              <button onclick="spawnSandboxShape('cylinder')" class="px-2.5 py-1.5 bg-teal-500 hover:bg-teal-600 text-white font-bold text-xs rounded-xl shadow-sm">
+                🧪 Tube
+              </button>
+              <button onclick="spawnSandboxShape('donut')" class="px-2.5 py-1.5 bg-fuchsia-500 hover:bg-fuchsia-600 text-white font-bold text-xs rounded-xl shadow-sm">
+                🍩 Donut
+              </button>
+              <button onclick="spawnSandboxShape('pyramid')" class="px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-sm">
+                🔺 Pyramid
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <span class="text-[9px] uppercase font-bold text-slate-400 tracking-wider block mb-1">⭐️ Cute Toy Designs</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="spawnSandboxShape('spire')" class="px-2.5 py-1.5 bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs rounded-xl shadow-sm flex items-center gap-1">
+                🏰 Spire
+              </button>
+              <button onclick="spawnSandboxShape('heart')" class="px-2.5 py-1.5 bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs rounded-xl shadow-sm flex items-center gap-1">
+                💖 Heart
+              </button>
+              <button onclick="spawnSandboxShape('star')" class="px-2.5 py-1.5 bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-sm flex items-center gap-1">
+                ⭐ Star
+              </button>
+              <button onclick="spawnSandboxShape('wheel')" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-sm flex items-center gap-1">
+                ⚙️ Wheel
+              </button>
+              <button onclick="spawnSandboxShape('mushroom')" class="px-2.5 py-1.5 bg-red-500 hover:bg-red-600 text-white font-bold text-xs rounded-xl shadow-sm flex items-center gap-1">
+                🍄 Shroom
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Printer Vision / Robot Vision / Selected Sandbox Control Panel -->
+      <div id="printer-vision-card" class="bg-slate-900 text-white p-4 rounded-3xl border-2 border-blue-500/30 flex flex-col gap-3 relative overflow-hidden shadow-inner">
+        <div class="flex justify-between items-center">
+          <h4 id="vision-title" class="text-xs font-kids text-sky-400 uppercase tracking-widest flex items-center gap-1">
+            <span>👁️</span> 3D Printer Vision
+          </h4>
+          <span id="vision-badge" class="text-[9px] bg-sky-500/20 text-sky-300 font-bold px-2 py-0.5 rounded-full">Slicer Explainer</span>
+        </div>
+        
+        <!-- Standard nozzle display -->
+        <div id="nozzle-explainer-display" class="flex gap-3 items-center">
+          <!-- Animated Micro nozzle canvas simulator -->
+          <div class="w-20 h-20 bg-slate-950 rounded-2xl border border-slate-800 flex items-center justify-center relative overflow-hidden shrink-0">
+            <svg id="nozzle-preview-svg" class="w-full h-full" viewBox="0 0 100 100">
+              <path d="M 0,20 L 100,20 M 0,40 L 100,40 M 0,60 L 100,60 M 0,80 L 100,80 M 20,0 L 20,100 M 40,0 L 40,100 M 60,0 L 60,100 M 80,0 L 80,100" stroke="#1e293b" stroke-width="0.5" />
+              <rect id="nozzle-shape-box" x="25" y="25" width="50" height="50" rx="4" fill="none" stroke="#f59e0b" stroke-width="4" stroke-dasharray="200" stroke-dashoffset="200" class="hidden"/>
+              <circle id="nozzle-shape-ball" cx="50" cy="50" r="24" fill="none" stroke="#ef4444" stroke-width="4" stroke-dasharray="200" stroke-dashoffset="200" class="hidden"/>
+              <polygon id="nozzle-shape-cone" points="50,15 80,80 20,80" fill="none" stroke="#eab308" stroke-width="4" stroke-dasharray="200" stroke-dashoffset="200" class="hidden"/>
+              <path id="nozzle-pen" d="M10,10" stroke="#ef4444" stroke-width="1" fill="none" />
+              <g id="nozzle-head" transform="translate(10,10)">
+                <polygon points="-8,-12 8,-12 0,0" fill="#94a3b8" />
+                <rect x="-3" y="-15" width="6" height="5" fill="#f59e0b" />
+                <circle cx="0" cy="0" r="2" fill="#ef4444" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="flex-1 space-y-1">
+            <h5 id="nozzle-block-title" class="text-xs font-bold text-white">Choose a block!</h5>
+            <p id="nozzle-block-desc" class="text-[11px] text-slate-300 leading-normal">Click any solid shape or transform block above to see how a real 3D printer draws and extrudes it on the build plate!</p>
+          </div>
+        </div>
+
+        <!-- Sandbox Shape Customizer (Visible ONLY when a sandbox shape is clicked) -->
+        <div id="sandbox-controls-display" class="hidden space-y-3">
+          <div class="flex justify-between items-center bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800">
+            <span class="text-xs font-mono text-pink-400 font-bold" id="sandbox-selected-name">Box Shape</span>
+            <button onclick="deleteSelectedSandboxShape()" class="text-xs bg-red-600/35 hover:bg-red-600 text-red-200 border border-red-500/30 px-2 py-0.5 rounded-lg font-bold">
+              🗑️ Delete Shape
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Lift (Z-axis)</label>
+              <input type="range" id="sandbox-control-z" min="0" max="60" step="1" value="0" class="w-full accent-pink-500 cursor-pointer">
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Scale Size</label>
+              <input type="range" id="sandbox-control-scale" min="0.5" max="3" step="0.1" value="1" class="w-full accent-pink-500 cursor-pointer">
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Spin angle</label>
+              <input type="range" id="sandbox-control-rotation" min="0" max="360" step="5" value="0" class="w-full accent-pink-500 cursor-pointer">
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Color Hue</label>
+              <input type="color" id="sandbox-control-color" value="#3b82f6" class="w-full h-8 cursor-pointer rounded border-0 bg-transparent">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coding Workspace Script Assembly -->
+      <div id="tour-step-workspace" class="flex-1 flex flex-col space-y-2">
+        <div class="flex justify-between items-center">
+          <h3 id="script-title-header" class="text-sm font-kids text-slate-600 flex items-center gap-1.5">
+            <span>📝</span> My Program Script
+          </h3>
+          <button id="clear-program-btn" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-2.5 py-1 rounded-lg font-bold transition-all flex items-center gap-1">
+            <span>🗑️</span> Wipe Clean
+          </button>
+        </div>
+
+        <!-- Assembly Stack -->
+        <div id="coding-workspace-stack" class="flex-1 bg-blue-900/5 border-2 border-dashed border-blue-200 rounded-3xl p-4 flex flex-col gap-3 min-h-[220px] overflow-y-auto relative">
+          <!-- Workspace Empty State -->
+          <div id="workspace-empty-state" class="m-auto text-center p-6 space-y-2">
+            <span class="text-4xl block">🧩</span>
+            <p class="text-xs font-bold text-slate-400">Your script is empty!</p>
+            <p class="text-[11px] text-slate-400">Click a block from the drawer above to build your code program.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div id="tour-step-actions" class="grid grid-cols-2 gap-3 pt-2">
+        <button id="run-code-btn" class="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-kids py-3 rounded-2xl border-b-4 border-emerald-700 shadow-md flex items-center justify-center gap-2 transform active:scale-95 transition-all text-sm">
+          ▶️ Run Code!
+        </button>
+        <button id="check-challenge-btn" class="bg-gradient-to-r from-sky-500 to-blue-500 hover:from-sky-600 hover:to-blue-600 text-white font-kids py-3 rounded-2xl border-b-4 border-blue-700 shadow-md flex items-center justify-center gap-2 transform active:scale-95 transition-all text-sm">
+          🏆 Check Puzzle
+        </button>
+      </div>
+
+    </section>
+
+    <!-- RIGHT PANEL: 3D Preview Canvas & Kid Slicer -->
+    <section class="flex-1 flex flex-col relative bg-slate-900 min-h-[450px]">
+      
+      <!-- Top Level Tracker Indicator for Guided Levels (Visible in Academy tab) -->
+      <div id="level-header-bar" class="absolute top-4 left-4 z-10 bg-slate-900/90 backdrop-blur-md border-2 border-blue-500 px-4 py-2.5 rounded-2xl flex items-center gap-4 shadow-xl">
+        <div class="space-y-0.5">
+          <div class="text-[10px] text-sky-400 uppercase font-bold tracking-widest font-kids">Current Academy Level</div>
+          <div class="text-sm font-bold text-white flex items-center gap-1.5" id="level-title-display">
+            Level 1: Hatch a Nest Floor! 🥚
+          </div>
+        </div>
+        <div class="flex gap-1.5" id="level-stars-container">
+          <!-- Star ratings populated by JS -->
+        </div>
+      </div>
+
+      <!-- Robot Status Panel (Visible ONLY in Robot tab) -->
+      <div id="robot-header-bar" class="absolute top-4 left-4 z-10 bg-slate-900/90 backdrop-blur-md border-2 border-indigo-500 px-4 py-2.5 rounded-2xl flex items-center gap-4 shadow-xl hidden">
+        <div class="space-y-0.5">
+          <div class="text-[10px] text-indigo-400 uppercase font-bold tracking-widest font-kids">Robot Simulator Status</div>
+          <div class="text-sm font-bold text-white flex items-center gap-1.5">
+            🤖 JayBot-9000 Online
+          </div>
+        </div>
+        <div class="text-xs bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 px-2 py-1 rounded-lg font-mono" id="robot-telemetry">
+          X:0 Z:0
+        </div>
+      </div>
+
+      <!-- NEW Sandbox drag-drop helper panel -->
+      <div id="sandbox-header-bar" class="absolute top-4 left-4 z-10 bg-slate-900/90 backdrop-blur-md border-2 border-pink-500 px-4 py-2.5 rounded-2xl flex items-center gap-4 shadow-xl hidden">
+        <div class="space-y-0.5">
+          <div class="text-[10px] text-pink-400 uppercase font-bold tracking-widest font-kids">Drag & Drop Toy Sandbox</div>
+          <div class="text-sm font-bold text-white flex items-center gap-1.5">
+            🎨 Sandbox Playground
+          </div>
+        </div>
+        <div class="text-[11px] text-pink-300 font-semibold" id="sandbox-selection-instructions">
+          Drag toys directly or tap them to adjust!
+        </div>
+      </div>
+
+      <!-- Orbit Controls Assist Info -->
+      <div class="absolute top-4 right-4 z-10 bg-slate-850/80 backdrop-blur px-3 py-1.5 rounded-lg border border-slate-700 text-[10px] text-slate-300 flex items-center gap-2 pointer-events-none">
+        <span id="control-help-orb">🖱| Drag to Orbit</span>
+        <span>🔍| Scroll to Zoom</span>
+      </div>
+
+      <!-- Live 3D WebGL Canvas Container -->
+      <div id="canvas-container" class="flex-1 w-full h-full relative"></div>
+
+      <!-- Level Selector Drawer (Jump lessons) -->
+      <div id="academy-level-drawer" class="absolute bottom-24 right-4 z-10 bg-slate-950/95 border-2 border-slate-800 p-4 rounded-2xl flex flex-col gap-3 max-w-[340px] shadow-2xl">
+        <span class="text-[10px] font-bold text-sky-400 tracking-wider font-kids uppercase">🚀 Select Challenge Difficulty:</span>
+        
+        <!-- BUBBLY DIFFICULTY SELECTION BUTTONS -->
+        <div class="grid grid-cols-3 gap-2">
+          <button id="diff-easy-btn" class="py-2 px-1 text-center rounded-xl bg-emerald-500 text-slate-950 font-kids text-[10px] border-b-4 border-emerald-700 transition-all hover:brightness-110 active:translate-y-1">
+            🟢 Easy
+          </button>
+          <button id="diff-medium-btn" class="py-2 px-1 text-center rounded-xl bg-slate-800 text-slate-300 font-kids text-[10px] border-b-4 border-slate-950 transition-all hover:brightness-110 active:translate-y-1">
+            🟡 Medium
+          </button>
+          <button id="diff-hard-btn" class="py-2 px-1 text-center rounded-xl bg-slate-800 text-slate-300 font-kids text-[10px] border-b-4 border-slate-950 transition-all hover:brightness-110 active:translate-y-1">
+            🔴 Hard
+          </button>
+        </div>
+
+        <!-- Levels grid mapped by active category selection -->
+        <div class="grid grid-cols-5 gap-1.5 text-xs text-center border-t border-slate-800 pt-3" id="difficulty-levels-grid">
+          <!-- Filled by Javascript level buttons (5 per selected tab) -->
+        </div>
+      </div>
+
+      <!-- BOTTOM BAR: Kid Slicer / 3D Print Simulator Stats -->
+      <div id="tour-step-slicer" class="bg-slate-950 border-t-4 border-slate-800 p-5 flex flex-col md:flex-row justify-between items-center gap-4 shadow-inner z-10">
+        
+        <!-- Print Stats Dashboard (Default 3D printing stats) -->
+        <div id="print-stats-dashboard" class="w-full md:w-auto flex flex-wrap gap-5 justify-around md:justify-start">
+          <!-- 3D Print Time Estimation -->
+          <div class="space-y-1 bg-slate-900/60 px-4 py-2 rounded-2xl border border-slate-800 flex items-center gap-3">
+            <span class="text-3xl">⏱️</span>
+            <div>
+              <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Estimated Print Time</div>
+              <div class="text-sm font-bold text-emerald-400" id="print-stat-time">12 mins</div>
+            </div>
+          </div>
+
+          <!-- Total Plastic / Weight -->
+          <div class="space-y-1 bg-slate-900/60 px-4 py-2 rounded-2xl border border-slate-800 flex items-center gap-3">
+            <span class="text-3xl">⚖️</span>
+            <div>
+              <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Plastic Weight</div>
+              <div class="text-sm font-bold text-sky-400" id="print-stat-weight">4.5 grams</div>
+              <div id="print-stat-compare" class="text-[10px] text-slate-500">Roughly 5 gummy bears</div>
+            </div>
+          </div>
+
+          <!-- Object Physical Dimensions -->
+          <div class="space-y-1 bg-slate-900/60 px-4 py-2 rounded-2xl border border-slate-800 flex items-center gap-3">
+            <span class="text-3xl">📏</span>
+            <div>
+              <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Bounding Box Size</div>
+              <div class="text-sm font-bold text-purple-400" id="print-stat-size">40 x 40 x 40 mm</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Robot Telemetry Dashboard (Visible ONLY in Robot Tab) -->
+        <div id="robot-stats-dashboard" class="w-full md:w-auto flex-wrap gap-5 justify-around md:justify-start hidden">
+          <!-- Commands Executed -->
+          <div class="space-y-1 bg-slate-900/60 px-4 py-2 rounded-2xl border border-slate-800 flex items-center gap-3">
+            <span class="text-3xl">📜</span>
+            <div>
+              <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Steps Programmed</div>
+              <div class="text-sm font-bold text-indigo-400" id="robot-stat-steps">0 moves</div>
+            </div>
+          </div>
+
+          <!-- Total Chirps -->
+          <div class="space-y-1 bg-slate-900/60 px-4 py-2 rounded-2xl border border-slate-800 flex items-center gap-3">
+            <span class="text-3xl">🔊</span>
+            <div>
+              <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Chirps Triggered</div>
+              <div class="text-sm font-bold text-fuchsia-400" id="robot-stat-chirps">0 tweets</div>
+            </div>
+          </div>
+
+          <!-- Robot Battery Life -->
+          <div class="space-y-1 bg-slate-900/60 px-4 py-2 rounded-2xl border border-slate-800 flex items-center gap-3">
+            <span class="text-3xl">🔋</span>
+            <div>
+              <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Estimated Battery Charge</div>
+              <div class="text-sm font-bold text-emerald-400">98% (Eco-mode)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export Buttons / Robot Action Details -->
+        <button id="download-stl-btn" class="w-full md:w-auto bg-gradient-to-r from-blue-500 via-sky-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white font-kids px-8 py-4 rounded-2xl flex items-center justify-center gap-2.5 shadow-lg shadow-indigo-500/20 transition-all hover:translate-y-[-2px] active:translate-y-[1px]">
+          <svg class="w-5 h-5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+          </svg>
+          Export STL to 3D Print!
+        </button>
+
+        <button id="reset-robot-btn" class="w-full md:w-auto bg-slate-800 hover:bg-slate-700 text-white font-kids px-6 py-4 rounded-2xl flex items-center justify-center gap-2 transition-all hover:translate-y-[-2px] hidden">
+          <span>🔄</span> Reset Arena
+        </button>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Tour Tutorial Overlay Popover -->
+  <div id="tour-overlay" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-40 hidden flex items-center justify-center">
+    <div id="tour-card" class="bg-white text-slate-900 p-6 rounded-3xl border-4 border-amber-400 max-w-sm w-full mx-4 shadow-2xl space-y-4 relative">
+      <div class="absolute -top-6 -right-6 text-4xl">🎓</div>
+      
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-sky-100 rounded-full flex items-center justify-center text-2xl shrink-0">🐦</div>
+        <div>
+          <h4 class="text-sm font-bold text-slate-400 uppercase tracking-wider">Coach Jay's Tour</h4>
+          <h3 id="tour-step-title" class="text-lg font-kids text-blue-600">Flight School</h3>
+        </div>
+      </div>
+      
+      <p id="tour-step-desc" class="text-sm text-slate-600 leading-relaxed">Let's show you around the controls so you can start coding and printing like a pro!</p>
+      
+      <div class="flex justify-between items-center pt-2">
+        <span id="tour-step-indicator" class="text-xs text-slate-400 font-semibold">Step 1 of 6</span>
+        <div class="flex gap-2">
+          <button id="tour-prev-btn" class="px-3 py-1.5 text-xs font-bold text-slate-500 hover:text-slate-700">Back</button>
+          <button id="tour-next-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all">Next ➔</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Educational Success / Notification Modal -->
+  <div id="modal-container" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+    <div class="bg-white border-4 border-blue-500 rounded-[32px] max-w-sm w-full p-6 space-y-4 shadow-2xl m-4 relative overflow-hidden">
+      <div class="absolute -right-10 -top-10 w-24 h-24 bg-amber-200/50 rounded-full blur-xl"></div>
+      
+      <div class="w-16 h-16 bg-blue-100 border-2 border-blue-300 rounded-full flex items-center justify-center mx-auto text-3xl">🎉</div>
+      <div class="text-center">
+        <h3 class="text-xl font-kids text-slate-800" id="modal-title">Success!</h3>
+        <p class="text-sm text-slate-500 mt-2 font-medium" id="modal-body">Something happened.</p>
+      </div>
+      <button id="modal-close-btn" class="w-full bg-gradient-to-r from-blue-500 to-sky-500 hover:from-blue-600 hover:to-sky-600 text-white font-kids py-3 rounded-2xl border-b-4 border-blue-700 transition duration-200">
+        Awesomesauce!
+      </button>
+    </div>
+  </div>
+
+  <!-- App Custom Logic & ThreeJS Render Engine -->
+  <script>
+    const ACADEMY_LEVELS = {
+      // --- EASY LEVELS (1 - 5) ---
+      1: {
+        difficulty: "easy",
+        title: "Level 1: Hatch a Box! 📦",
+        stars: 1,
+        goalText: "Coach Jay needs a nest floor! Your challenge: Build a script to create **exactly one solid Box Shape**.",
+        check: (codeBlocks) => {
+          const cubes = codeBlocks.filter(b => b.type === 'add_cube');
+          return cubes.length === 1 && codeBlocks.length === 1;
+        },
+        hint: "Tap on '🔷 Solid Shapes', then click the yellow 'Add Box Block'. Next, click '▶️ Run Code!' and check your print bed!",
+        successMsg: "Fantastic! You coded a gorgeous foundation block. That box is perfectly flat and print-ready!"
+      },
+      2: {
+        difficulty: "easy",
+        title: "Level 2: Roll a Ball! 🔴",
+        stars: 1,
+        goalText: "Let's try printing curves! Your challenge: Create a script with **exactly one Ball block**.",
+        check: (codeBlocks) => {
+          const spheres = codeBlocks.filter(b => b.type === 'add_sphere');
+          return spheres.length === 1 && codeBlocks.length === 1;
+        },
+        hint: "Tap on '🔷 Solid Shapes', then click 'Add Ball Block'. Once loaded in your workspace, hit '▶️ Run Code!'",
+        successMsg: "Splendid! You printed a perfect sphere. Curved ball structures look incredibly polished on a 3D printer."
+      },
+      3: {
+        difficulty: "easy",
+        title: "Level 3: Place a Cone! 📐",
+        stars: 1,
+        goalText: "Excellent! Now let's try a point tip. Put **exactly one Cone shape** on the build plate.",
+        check: (codeBlocks) => {
+          const cones = codeBlocks.filter(b => b.type === 'add_cone');
+          return cones.length === 1 && codeBlocks.length === 1;
+        },
+        hint: "Simply click 'Add Cone Block' from the solid shape catalog, and then check your code puzzle!",
+        successMsg: "Marvelous! A cone is great for building roofs, rockets, or party hats!"
+      },
+      4: {
+        difficulty: "easy",
+        title: "Level 4: Giant Box! 🎈",
+        stars: 2,
+        goalText: "Let's use our first sizing tool! Create a **Box**, and add a **Grow Size** transform block to make it giant!",
+        check: (codeBlocks) => {
+          const hasBox = codeBlocks.some(b => b.type === 'add_cube');
+          const hasScale = codeBlocks.some(b => b.type === 'scale_shape');
+          return hasBox && hasScale;
+        },
+        hint: "Add a Box shape block, then click '↕️ Move & Resize' and select 'Grow Size' to multiply its scale factor!",
+        successMsg: "Boom! Your box grew into a massive crate. Transforming scales lets us design customized print sizes!"
+      },
+      5: {
+        difficulty: "easy",
+        title: "Level 5: Lift Off! 🚀",
+        stars: 2,
+        goalText: "Let's learn vertical height! Add **any shape** and use a **Lift Up (+Z)** block to float it off the bed.",
+        check: (codeBlocks) => {
+          const hasShape = codeBlocks.some(b => b.type.startsWith('add_'));
+          const hasLift = codeBlocks.some(b => b.type === 'move_up');
+          return hasShape && hasLift;
+        },
+        hint: "Put down any shape first, then grab a 'Lift Up (+Z)' block from the Transforms tab to send it soaring!",
+        successMsg: "Wow! You learned how to elevate structures in 3D space! You're ready for Intermediate challenges."
+      },
+
+      // --- INTERMEDIATE LEVELS (6 - 10) ---
+      6: {
+        difficulty: "medium",
+        title: "Level 6: Stacking Stones! 🧱",
+        stars: 2,
+        goalText: "Let's design a stack! Your goal is to load **exactly two Box shapes** and use a **Lift Up (+Z)** transform block.",
+        check: (codeBlocks) => {
+          const cubes = codeBlocks.filter(b => b.type === 'add_cube');
+          const hasLift = codeBlocks.some(b => b.type === 'move_up');
+          return cubes.length === 2 && hasLift;
+        },
+        hint: "To stack, try arranging: Box block, then a Lift Up transform block, and then another Box block!",
+        successMsg: "Spectacular stack! You've learned how multiple shapes are aligned at different Z positions."
+      },
+      7: {
+        difficulty: "medium",
+        title: "Level 7: Ice Cream Cone! 🍦",
+        stars: 2,
+        goalText: "Yummy! Build an ice cream cone by placing a **Cone shape**, then a **Lift Up** transform, then a **Ball shape** on top!",
+        check: (codeBlocks) => {
+          const hasCone = codeBlocks.some(b => b.type === 'add_cone');
+          const hasBall = codeBlocks.some(b => b.type === 'add_sphere');
+          const hasLift = codeBlocks.some(b => b.type === 'move_up');
+          return hasCone && hasBall && hasLift;
+        },
+        hint: "The order of blocks matters! Create the Cone first, then add 'Lift Up (+Z)', and top it off with 'Add Ball Block'!",
+        successMsg: "Delicious! You coded a yummy 3D ice cream cone. That's some gourmet engineering!"
+      },
+      8: {
+        difficulty: "medium",
+        title: "Level 8: Classic Snowman! ☃️",
+        stars: 2,
+        goalText: "Let's build a cute code buddy! Add **exactly three Ball shapes (Spheres)** and **at least two Lift Up** blocks to stack them all!",
+        check: (codeBlocks) => {
+          const spheres = codeBlocks.filter(b => b.type === 'add_sphere');
+          const lifts = codeBlocks.filter(b => b.type === 'move_up');
+          return spheres.length === 3 && lifts.length >= 2;
+        },
+        hint: "Combine Ball -> Lift Up -> Ball -> Lift Up -> Ball, and customize the lift heights so they stack cleanly!",
+        successMsg: "Awesome work! You coded a beautiful snow buddy using stacked spheres!"
+      },
+      9: {
+        difficulty: "medium",
+        title: "Level 9: The Magic Donut! 🍩",
+        stars: 3,
+        goalText: "Let's print hollow jewelry shapes! Add **at least one Donut (Torus) shape** and **one Ball shape** to your workspace.",
+        check: (codeBlocks) => {
+          const donuts = codeBlocks.filter(b => b.type === 'add_torus');
+          const spheres = codeBlocks.filter(b => b.type === 'add_sphere');
+          return donuts.length >= 1 && spheres.length >= 1;
+        },
+        hint: "Torus (Donut) is under Solid Shapes. Add a Donut block and a Ball block to complete this cute duo!",
+        successMsg: "Sweet design! Combining donuts with spheres is a great way to code beads, rings, or custom jewelry!"
+      },
+      10: {
+        difficulty: "medium",
+        title: "Level 10: Desert Pyramid! 🔺",
+        stars: 3,
+        goalText: "Pyramids have excellent bed adhesion! Create **one Pyramid** and use **Slide Sideways (X)** to space out your design.",
+        check: (codeBlocks) => {
+          const pyramids = codeBlocks.filter(b => b.type === 'add_pyramid');
+          const sideways = codeBlocks.filter(b => b.type === 'move_left_right');
+          return pyramids.length >= 1 && sideways.length >= 1;
+        },
+        hint: "Pyramids print beautifully. Add a Pyramid block, then tap 'Move & Resize' and select 'Slide Sideways (X)'!",
+        successMsg: "Stunning! Sliding parts sideways along the X-axis helps prevent shapes from printing over each other."
+      },
+
+      // --- HARD LEVELS (11 - 15) ---
+      11: {
+        difficulty: "hard",
+        title: "Level 11: Cozy Castle Tower! 🏰",
+        stars: 3,
+        goalText: "Architect challenge! Construct a castle tower using **at least one Box, one Tube (Cylinder), and one Cone**.",
+        check: (codeBlocks) => {
+          const hasBox = codeBlocks.some(b => b.type === 'add_cube');
+          const hasCylinder = codeBlocks.some(b => b.type === 'add_cylinder');
+          const hasCone = codeBlocks.some(b => b.type === 'add_cone');
+          return hasBox && hasCylinder && hasCone;
+        },
+        hint: "You need a box for the foundation, a tube for the tower walls, and a cone for the top spire roof! Use Lift blocks to assemble them.",
+        successMsg: "Incredible! Your castle tower is architecturally magnificent and perfectly structured!"
+      },
+      12: {
+        difficulty: "hard",
+        title: "Level 12: Satellite Dish! 📡",
+        stars: 3,
+        goalText: "Let's engineer space communication tools! Assemble a design featuring **one Donut (Torus), one Cone, and one Ball shape**.",
+        check: (codeBlocks) => {
+          const hasDonut = codeBlocks.some(b => b.type === 'add_torus');
+          const hasCone = codeBlocks.some(b => b.type === 'add_cone');
+          const hasBall = codeBlocks.some(b => b.type === 'add_sphere');
+          return hasDonut && hasCone && hasBall;
+        },
+        hint: "Click through '🔷 Solid Shapes' and select Donut, Cone, and Ball blocks to create a highly custom satellite signal collector!",
+        successMsg: "Houston, we have connection! You coded a perfect radar assembly. This is high-level engineering!"
+      },
+      13: {
+        difficulty: "hard",
+        title: "Level 13: Twin Peaks! 🏔️",
+        stars: 3,
+        goalText: "Let's duplicate mountains! Crate **exactly two Pyramids**, using **Slide Sideways (X)** and **Grow Size**.",
+        check: (codeBlocks) => {
+          const pyramids = codeBlocks.filter(b => b.type === 'add_pyramid');
+          const hasSlide = codeBlocks.some(b => b.type === 'move_left_right');
+          const hasScale = codeBlocks.some(b => b.type === 'scale_shape');
+          return pyramids.length === 2 && hasSlide && hasScale;
+        },
+        hint: "Add a Pyramid, slide it sideways, scale the canvas workspace, and then add another pyramid to form your mountain chain!",
+        successMsg: "Whoa, a glorious mountain skyline! Scaling and sliding creates awesome visual depth in landscapes."
+      },
+      14: {
+        difficulty: "hard",
+        title: "Level 14: Spinning Top! 🔄",
+        stars: 3,
+        goalText: "Physics design! Construct a spinning top toy using **one Cone**, **one Donut**, and **one Spin Around (Rotate Y)** block.",
+        check: (codeBlocks) => {
+          const hasCone = codeBlocks.some(b => b.type === 'add_cone');
+          const hasDonut = codeBlocks.some(b => b.type === 'add_torus');
+          const hasRotate = codeBlocks.some(b => b.type === 'rotate_y');
+          return hasCone && hasDonut && hasRotate;
+        },
+        hint: "Arrange a Cone (pointed downwards) and a Donut ring around it. Add a 'Spin Around (Rotate)' block to rotate the assembly!",
+        successMsg: "Super cool! Your spinning top rotates beautifully on the virtual build plate. Truly a masterpiece!"
+      },
+      15: {
+        difficulty: "hard",
+        title: "Level 15: Master Creator Challenge! 👑",
+        stars: 3,
+        goalText: "Final Graduation Exam! Build an artistic design cluster utilizing **at least four different solid shape categories**.",
+        check: (codeBlocks) => {
+          const uniqueTypes = new Set(codeBlocks.map(b => b.type).filter(t => t.startsWith('add_')));
+          return uniqueTypes.size >= 4;
+        },
+        hint: "Choose four unique solid shapes from the catalog (e.g. Box, Ball, Cone, and Donut) and hit Run Code to complete your flight training!",
+        successMsg: "SPECTACULAR! You passed the graduation flight and are now officially a JayCode certified 3D Printing Architect! 🏆🎓"
+      }
+    };
+
+    const PRINT_VISION_DATA = {
+      add_cube: {
+        title: "Box Shape (Cube)",
+        desc: "Printers draw a flat square outline first, then fill the inside with a solid honeycomb pattern (infill) before climbing up!",
+        shapeId: "nozzle-shape-box",
+        animPath: [[25,25], [75,25], [75,75], [25,75], [25,25]]
+      },
+      add_sphere: {
+        title: "Ball Shape (Sphere)",
+        desc: "Spheres are tricky! The printer prints tiny circles at the bottom, which expand into wide rings, and then shrink at the top.",
+        shapeId: "nozzle-shape-ball",
+        animPath: Array.from({length: 25}, (_, i) => {
+          const a = (i / 24) * Math.PI * 2;
+          return [50 + Math.cos(a)*24, 50 + Math.sin(a)*24];
+        })
+      },
+      add_cone: {
+        title: "Cone Shape",
+        desc: "Cones start wide at the bottom bed layer. Slicers print circular loops that get smaller and smaller until they reach a sharp single dot!",
+        shapeId: "nozzle-shape-cone",
+        animPath: [[50,15], [80,80], [20,80], [50,15]]
+      },
+      add_cylinder: {
+        title: "Tube Shape (Cylinder)",
+        desc: "Tube cylinders print in perfect stacks of circular loops, making them incredibly strong and smooth!",
+        shapeId: "nozzle-shape-ball",
+        animPath: Array.from({length: 25}, (_, i) => {
+          const a = (i / 24) * Math.PI * 2;
+          return [50 + Math.cos(a)*20, 50 + Math.sin(a)*20];
+        })
+      },
+      add_torus: {
+        title: "Donut Shape (Torus)",
+        desc: "Donuts need support underneath because the middle curves in! Slicers generate extra removable plastic underneath.",
+        shapeId: "nozzle-shape-ball",
+        animPath: Array.from({length: 25}, (_, i) => {
+          const a = (i / 24) * Math.PI * 2;
+          return [50 + Math.cos(a)*22, 50 + Math.sin(a)*22];
+        })
+      },
+      add_pyramid: {
+        title: "Pyramid Shape",
+        desc: "Printers love pyramids! They have broad bases for sticking to the print bed and taper to a point without needing any extra support.",
+        shapeId: "nozzle-shape-box",
+        animPath: [[20,20], [80,20], [80,80], [20,80], [20,20]]
+      },
+      move_up: {
+        title: "Lift Up Transform",
+        desc: "Lifts your print up in the Z-axis. This lets you stack items, but empty spaces underneath will need removable 'support plastic'!",
+        shapeId: "nozzle-shape-box",
+        animPath: [[10,80], [90,80], [50,20]]
+      },
+      move_down: {
+        title: "Lower Down Transform",
+        desc: "Lowers shapes. Sinking items into the build plate helps ensure they stick down tightly so they won't wobble while printing!",
+        shapeId: "nozzle-shape-box",
+        animPath: [[50,20], [50,80]]
+      },
+      move_left_right: {
+        title: "Slide Sideways",
+        desc: "Slides shapes left and right along the X-axis. Perfect for spacing out your 3D models so they don't print on top of each other!",
+        shapeId: "nozzle-shape-box",
+        animPath: [[20,50], [80,50]]
+      },
+      move_front_back: {
+        title: "Slide Front/Back",
+        desc: "Slides shapes forward and backward along the Y-axis. Helps space out parts on your virtual build plate.",
+        shapeId: "nozzle-shape-box",
+        animPath: [[50,20], [50,80]]
+      },
+      rotate_y: {
+        title: "Spin Around (Rotate)",
+        desc: "Spins your shape around! Useful for aligning angles or orienting parts to match up beautifully.",
+        shapeId: "nozzle-shape-ball",
+        animPath: Array.from({length: 13}, (_, i) => {
+          const a = (i / 12) * Math.PI;
+          return [50 + Math.cos(a)*25, 50 + Math.sin(a)*10];
+        })
+      },
+      scale_shape: {
+        title: "Grow Scale Transform",
+        desc: "Multiplies shape size! Sizing up makes your print look cooler but takes much more time and filament to print.",
+        shapeId: "nozzle-shape-box",
+        animPath: [[35,35], [65,35], [65,65], [35,65], [35,35]]
+      },
+      // Robot Commands Info block mappings
+      bot_forward: {
+        title: "Drive Robot Forward",
+        desc: "Commands the 3D JayBot to drive ahead along the grid! Teaches sequential coding loops.",
+        shapeId: "nozzle-shape-box",
+        animPath: [[50,80], [50,20]]
+      },
+      bot_backward: {
+        title: "Drive Robot Backward",
+        desc: "Tells the robot to back up in reverse gear. Excellent for learning negative numbers and backtracking!",
+        shapeId: "nozzle-shape-box",
+        animPath: [[50,20], [50,80]]
+      },
+      bot_left: {
+        title: "Spin Left 90°",
+        desc: "Rotates the robot counter-clockwise on its wheels. Teaches geometry angles and turns!",
+        shapeId: "nozzle-shape-ball",
+        animPath: Array.from({length: 13}, (_, i) => {
+          const a = Math.PI - (i / 12) * Math.PI;
+          return [50 + Math.cos(a)*20, 50 + Math.sin(a)*20];
+        })
+      },
+      bot_right: {
+        title: "Spin Right 90°",
+        desc: "Rotates the robot clockwise on its wheels. Helps children understand rotation dynamics.",
+        shapeId: "nozzle-shape-ball",
+        animPath: Array.from({length: 13}, (_, i) => {
+          const a = (i / 12) * Math.PI;
+          return [50 + Math.cos(a)*20, 50 + Math.sin(a)*20];
+        })
+      },
+      bot_wave: {
+        title: "Wave Wings Command",
+        desc: "The robot swings its bird-like wings up and down! Teaches kinematic joint movement.",
+        shapeId: "nozzle-shape-cone",
+        animPath: [[20,50], [30,30], [20,50], [10,70], [20,50]]
+      },
+      bot_eyes: {
+        title: "Glow Rainbow Eyes",
+        desc: "Gives the robot a rainbow cycle of glowing colored eyes. Teaches color properties and state loops!",
+        shapeId: "nozzle-shape-ball",
+        animPath: [[50,50], [45,45], [55,45], [50,50]]
+      },
+      bot_chirp: {
+        title: "Tweet Chirp! 🔊",
+        desc: "JayBot synthesizes a retro digital 'chirp' tone! Teaches web sound waves and triggers speaker hardware.",
+        shapeId: "nozzle-shape-cone",
+        animPath: [[50,50], [60,60], [40,40], [50,50]]
+      }
+    };
+
+    const SHAPE_COLORS = [0x3b82f6, 0xef4444, 0xf59e0b, 0x10b981, 0x8b5cf6, 0xec4899];
+
+    const state = {
+      currentTab: "robot", // robot, academy, lab, sandbox
+      currentLevel: 1,
+      currentDifficultyTab: "easy", // easy, medium, hard
+      workspaceBlocks: [], 
+      selectedBlockCategory: "shapes",
+      tourStep: 0,
+      
+      // Robot Simulation Variables
+      robotStats: {
+        stepsCount: 0,
+        chirpsCount: 0
+      },
+      botPosition: { x: 0, z: 0 },
+      botRotation: 0, // facing direction in radians
+
+      // Sandbox Drag & Drop State Variables
+      selectedSandboxObjId: null, // tracked unique id of selected mesh
+      sandboxUniqueIdCounter: 1,
+
+      tourData: [
+        {
+          title: "Welcome to JayCode! 🎓",
+          desc: "Coach Jay is here to guide you. Let's do a quick flight check of our dashboard so you can start creating!",
+          targetId: "start-tour-btn"
+        },
+        {
+          title: "Code/Toy Drawer 🛠️",
+          desc: "This is your tool chest. Click solid shapes, movement blocks, robot commands, or toy parts here to choose what you want to add.",
+          targetId: "tour-step-drawer"
+        },
+        {
+          title: "3D Visualizer & Customizer 👁️",
+          desc: "This area shows you how a 3D printer draws shapes, or lets you adjust the color, rotation, and size of selected sandbox toys!",
+          targetId: "printer-vision-card"
+        },
+        {
+          title: "My Program Workspace 📝",
+          desc: "For coding tabs, all your active program blocks sit here. You can re-order them using the arrows or wipe them clean.",
+          targetId: "tour-step-workspace"
+        },
+        {
+          title: "Execute Code! ▶️",
+          desc: "Press 'Run Code!' to watch your blocks animate onto the 3D plate or drive the 3D robot. Click 'Check Puzzle' to complete levels!",
+          targetId: "tour-step-actions"
+        },
+        {
+          title: "STEM Stats Dashboard ⚖️",
+          desc: "Watch materials, times, and step diagnostics update dynamically. Click 'Export STL' to send design files to real 3D printers!",
+          targetId: "tour-step-slicer"
+        }
+      ]
+    };
+
+    const elements = {
+      tabAcademyBtn: document.getElementById('tab-academy-btn'),
+      tabLabBtn: document.getElementById('tab-lab-btn'),
+      tabRobotBtn: document.getElementById('tab-robot-btn'),
+      tabSandboxBtn: document.getElementById('tab-sandbox-btn'), // NEW Sandbox tab
+      
+      levelTitleDisplay: document.getElementById('level-title-display'),
+      levelStarsContainer: document.getElementById('level-stars-container'),
+      mascotBubbleText: document.getElementById('mascot-bubble-text'),
+      hintContainer: document.getElementById('hint-container'),
+      toggleHintBtn: document.getElementById('toggle-hint-btn'),
+      levelHintText: document.getElementById('level-hint-text'),
+      
+      catShapesBtn: document.getElementById('cat-shapes-btn'),
+      catTransformsBtn: document.getElementById('cat-transforms-btn'),
+      drawerShapes: document.getElementById('drawer-shapes'),
+      drawerTransforms: document.getElementById('drawer-transforms'),
+      drawerRobot: document.getElementById('drawer-robot'),
+      drawerSandbox: document.getElementById('drawer-sandbox'), // NEW Sandbox drawer
+      paletteInstructionsLabel: document.getElementById('palette-instructions-label'),
+      
+      workspaceStack: document.getElementById('coding-workspace-stack'),
+      workspaceEmptyState: document.getElementById('workspace-empty-state'),
+      clearProgramBtn: document.getElementById('clear-program-btn'),
+      scriptTitleHeader: document.getElementById('script-title-header'),
+      
+      runCodeBtn: document.getElementById('run-code-btn'),
+      checkChallengeBtn: document.getElementById('check-challenge-btn'),
+      downloadBtn: document.getElementById('download-stl-btn'),
+      resetRobotBtn: document.getElementById('reset-robot-btn'),
+      
+      printTime: document.getElementById('print-stat-time'),
+      printWeight: document.getElementById('print-stat-weight'),
+      printCompare: document.getElementById('print-stat-compare'),
+      printSize: document.getElementById('print-stat-size'),
+      controlHelpOrb: document.getElementById('control-help-orb'),
+      
+      modal: document.getElementById('modal-container'),
+      modalTitle: document.getElementById('modal-title'),
+      modalBody: document.getElementById('modal-body'),
+      modalCloseBtn: document.getElementById('modal-close-btn'),
+
+      // Interactive Tour Elements
+      startTourBtn: document.getElementById('start-tour-btn'),
+      tourOverlay: document.getElementById('tour-overlay'),
+      tourCard: document.getElementById('tour-card'),
+      tourTitle: document.getElementById('tour-step-title'),
+      tourDesc: document.getElementById('tour-step-desc'),
+      tourIndicator: document.getElementById('tour-step-indicator'),
+      tourPrevBtn: document.getElementById('tour-prev-btn'),
+      tourNextBtn: document.getElementById('tour-next-btn'),
+
+      canvasContainer: document.getElementById('canvas-container'),
+
+      // Difficulty Navigation Selection Grid elements
+      diffEasyBtn: document.getElementById('diff-easy-btn'),
+      diffMediumBtn: document.getElementById('diff-medium-btn'),
+      diffHardBtn: document.getElementById('diff-hard-btn'),
+      diffGrid: document.getElementById('difficulty-levels-grid'),
+
+      // Tab Specific Headers/Dashboards
+      levelHeaderBar: document.getElementById('level-header-bar'),
+      robotHeaderBar: document.getElementById('robot-header-bar'),
+      sandboxHeaderBar: document.getElementById('sandbox-header-bar'), // NEW Sandbox header
+      robotTelemetry: document.getElementById('robot-telemetry'),
+      printStatsDashboard: document.getElementById('print-stats-dashboard'),
+      robotStatsDashboard: document.getElementById('robot-stats-dashboard'),
+      robotStatSteps: document.getElementById('robot-stat-steps'),
+      robotStatChirps: document.getElementById('robot-stat-chirps'),
+
+      printCategories: document.getElementById('print-categories'),
+      robotCategories: document.getElementById('robot-categories'),
+      drawerTitle: document.getElementById('drawer-title'),
+      visionTitle: document.getElementById('vision-title'),
+      visionBadge: document.getElementById('vision-badge'),
+      academyLevelDrawer: document.getElementById('academy-level-drawer'),
+
+      // NEW Sandbox visual customizer panel selectors
+      nozzleExplainerDisplay: document.getElementById('nozzle-explainer-display'),
+      sandboxControlsDisplay: document.getElementById('sandbox-controls-display'),
+      sandboxSelectedName: document.getElementById('sandbox-selected-name'),
+      sandboxControlZ: document.getElementById('sandbox-control-z'),
+      sandboxControlScale: document.getElementById('sandbox-control-scale'),
+      sandboxControlRotation: document.getElementById('sandbox-control-rotation'),
+      sandboxControlColor: document.getElementById('sandbox-control-color'),
+      sandboxSelectionInstructions: document.getElementById('sandbox-selection-instructions'),
+      swapHeightDisplay: document.getElementById('filament-swap-height')
+    };
+
+    let scene, camera, renderer, controls;
+    let printedObjectsGroup, robotGroup, sandboxGroup, selectionOutlineHelper; 
+    let robotHeadMesh, robotLeftWing, robotRightWing, robotEyesLight;
+    
+    // Raycasting variables for Sandbox Drag and Drop
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let isDraggingSandbox = false;
+    let draggedSandboxObject = null;
+    let selectedSandboxObject = null;
+    const dragPlane = new THREE.Plane(); // horizontal helper plane
+    const dragIntersectionPoint = new THREE.Vector3();
+    const dragOffset = new THREE.Vector3();
+
+    function synthTweetChirp() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(850, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1600, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+        
+        osc.start();
+        osc.stop(ctx.currentTime + 0.15);
+      } catch (e) {
+        console.warn("Web Audio API warning:", e);
+      }
+    }
+
+    function renderDifficultyLevelSelectorGrid() {
+      elements.diffGrid.innerHTML = '';
+      
+      const levels = Object.entries(ACADEMY_LEVELS).filter(
+        ([id, lvl]) => lvl.difficulty === state.currentDifficultyTab
+      );
+
+      levels.forEach(([id, lvl]) => {
+        const btn = document.createElement('button');
+        const numId = parseInt(id);
+        
+        if (state.currentLevel === numId) {
+          btn.className = "p-2 bg-sky-400 text-slate-950 border-2 border-white font-bold rounded-xl transition-all text-center shadow font-kids text-[11px] scale-105";
+        } else {
+          btn.className = "p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl transition-all text-center font-kids text-[10px]";
+        }
+
+        let symbol = "📦";
+        if (lvl.title.includes("Ball") || lvl.title.includes("cream") || lvl.title.includes("Snowman")) symbol = "🔴";
+        if (lvl.title.includes("Cone") || lvl.title.includes("Dish") || lvl.title.includes("Castle")) symbol = "📐";
+        if (lvl.title.includes("Lift") || lvl.title.includes("Tower") || lvl.title.includes("Giant")) symbol = "🚀";
+        if (lvl.title.includes("Donut")) symbol = "🍩";
+        if (lvl.title.includes("Pyramid") || lvl.title.includes("Peaks")) symbol = "🔺";
+        if (lvl.title.includes("Master")) symbol = "👑";
+
+        btn.innerHTML = `<div>Lvl ${numId}</div><div class='text-sm mt-0.5'>${symbol}</div>`;
+        btn.onclick = () => {
+          loadLevel(numId);
+        };
+        elements.diffGrid.appendChild(btn);
+      });
+
+      elements.diffEasyBtn.className = "py-2 px-1 text-center rounded-xl bg-slate-800 text-slate-300 font-kids text-[11px] border-b-4 border-slate-950 transition-all hover:brightness-110";
+      elements.diffMediumBtn.className = "py-2 px-1 text-center rounded-xl bg-slate-800 text-slate-300 font-kids text-[11px] border-b-4 border-slate-950 transition-all hover:brightness-110";
+      elements.diffHardBtn.className = "py-2 px-1 text-center rounded-xl bg-slate-800 text-slate-300 font-kids text-[11px] border-b-4 border-slate-950 transition-all hover:brightness-110";
+
+      if (state.currentDifficultyTab === "easy") {
+        elements.diffEasyBtn.className = "py-2 px-1 text-center rounded-xl bg-emerald-500 text-slate-950 font-kids text-[11px] border-b-4 border-emerald-700 scale-105 shadow-md shadow-emerald-500/20";
+      } else if (state.currentDifficultyTab === "medium") {
+        elements.diffMediumBtn.className = "py-2 px-1 text-center rounded-xl bg-amber-500 text-slate-950 font-kids text-[11px] border-b-4 border-amber-700 scale-105 shadow-md shadow-amber-500/20";
+      } else if (state.currentDifficultyTab === "hard") {
+        elements.diffHardBtn.className = "py-2 px-1 text-center rounded-xl bg-rose-500 text-white font-kids text-[11px] border-b-4 border-rose-700 scale-105 shadow-md shadow-rose-500/20";
+      }
+    }
+
+    elements.diffEasyBtn.onclick = () => { state.currentDifficultyTab = "easy"; renderDifficultyLevelSelectorGrid(); };
+    elements.diffMediumBtn.onclick = () => { state.currentDifficultyTab = "medium"; renderDifficultyLevelSelectorGrid(); };
+    elements.diffHardBtn.onclick = () => { state.currentDifficultyTab = "hard"; renderDifficultyLevelSelectorGrid(); };
+
+    function loadLevel(lvlId) {
+      state.currentLevel = lvlId;
+      const level = ACADEMY_LEVELS[lvlId];
+      if (!level) return;
+
+      state.currentDifficultyTab = level.difficulty; 
+
+      elements.levelTitleDisplay.textContent = level.title;
+      elements.mascotBubbleText.innerHTML = level.goalText;
+      elements.levelHintText.innerHTML = level.hint;
+
+      elements.levelStarsContainer.innerHTML = '';
+      for (let i = 1; i <= 3; i++) {
+        const star = document.createElement('span');
+        star.textContent = '⭐';
+        if (i > level.stars) {
+          star.className = 'grayscale opacity-30 text-xs';
+        } else {
+          star.className = 'text-amber-400 text-xs animate-bounce';
+          star.style.animationDelay = `${i * 150}ms`;
+        }
+        elements.levelStarsContainer.appendChild(star);
+      }
+
+      renderDifficultyLevelSelectorGrid();
+    }
+
+    function startTour() {
+      state.tourStep = 0;
+      elements.tourOverlay.classList.remove('hidden');
+      renderTourStep();
+    }
+
+    function renderTourStep() {
+      const step = state.tourData[state.tourStep];
+      elements.tourTitle.textContent = step.title;
+      elements.tourDesc.textContent = step.desc;
+      elements.tourIndicator.textContent = `Step ${state.tourStep + 1} of ${state.tourData.length}`;
+
+      document.querySelectorAll('.tour-highlight').forEach(el => {
+        el.classList.remove('tour-highlight');
+      });
+
+      const targetEl = document.getElementById(step.targetId);
+      if (targetEl) {
+        targetEl.classList.add('tour-highlight');
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      elements.tourPrevBtn.style.visibility = state.tourStep === 0 ? 'hidden' : 'visible';
+      elements.tourNextBtn.textContent = state.tourStep === state.tourData.length - 1 ? "Finish! 🎓" : "Next ➔";
+    }
+
+    elements.tourNextBtn.addEventListener('click', () => {
+      if (state.tourStep < state.tourData.length - 1) {
+        state.tourStep++;
+        renderTourStep();
+      } else {
+        elements.tourOverlay.classList.add('hidden');
+        document.querySelectorAll('.tour-highlight').forEach(el => {
+          el.classList.remove('tour-highlight');
+        });
+        confetti({ particleCount: 30, spread: 30 });
+      }
+    });
+
+    elements.tourPrevBtn.addEventListener('click', () => {
+      if (state.tourStep > 0) {
+        state.tourStep--;
+        renderTourStep();
+      }
+    });
+
+    elements.startTourBtn.addEventListener('click', startTour);
+
+    let nozzleAnimTimer = null;
+    function runNozzlePreviewAnimation(blockType) {
+      const data = PRINT_VISION_DATA[blockType];
+      if (!data) return;
+
+      document.getElementById('nozzle-block-title').textContent = data.title;
+      document.getElementById('nozzle-block-desc').textContent = data.desc;
+
+      const shapes = ['nozzle-shape-box', 'nozzle-shape-ball', 'nozzle-shape-cone'];
+      shapes.forEach(id => {
+        const shapeEl = document.getElementById(id);
+        if (shapeEl) {
+          shapeEl.classList.add('hidden');
+          shapeEl.style.strokeDashoffset = "200";
+        }
+      });
+
+      const activeShape = document.getElementById(data.shapeId);
+      if (activeShape) {
+        activeShape.classList.remove('hidden');
+        activeShape.style.transition = 'stroke-dashoffset 2.5s ease-in-out';
+        setTimeout(() => { activeShape.style.strokeDashoffset = "0"; }, 50);
+      }
+
+      if (nozzleAnimTimer) clearInterval(nozzleAnimTimer);
+      
+      const head = document.getElementById('nozzle-head');
+      const pen = document.getElementById('nozzle-pen');
+      let pathIndex = 0;
+      let pathString = `M ${data.animPath[0][0]},${data.animPath[0][1]}`;
+
+      nozzleAnimTimer = setInterval(() => {
+        if (pathIndex < data.animPath.length) {
+          const [x, y] = data.animPath[pathIndex];
+          pathString += ` L ${x},${y}`;
+          pen.setAttribute('d', pathString);
+          head.setAttribute('transform', `translate(${x},${y})`);
+          pathIndex++;
+        } else {
+          pathIndex = 0;
+          pathString = `M ${data.animPath[0][0]},${data.animPath[0][1]}`;
+        }
+      }, 70);
+    }
+
+    function previewAndAdd(blockType) {
+      runNozzlePreviewAnimation(blockType);
+      addBlock(blockType);
+    }
+
+    elements.toggleHintBtn.addEventListener('click', () => {
+      elements.levelHintText.classList.toggle('hidden');
+    });
+
+    function triggerModal(title, text, isSuccess = true) {
+      elements.modalTitle.textContent = title;
+      elements.modalBody.innerHTML = text;
+      elements.modal.classList.remove('hidden');
+    }
+
+    elements.modalCloseBtn.addEventListener('click', () => {
+      elements.modal.classList.add('hidden');
+    });
+
+    function setTab(tabName) {
+      state.currentTab = tabName;
+      
+      // Hide all 3D scene groups initially
+      if (printedObjectsGroup) printedObjectsGroup.visible = false;
+      if (robotGroup) robotGroup.visible = false;
+      if (sandboxGroup) sandboxGroup.visible = false;
+      if (selectionOutlineHelper) selectionOutlineHelper.visible = false;
+      deselectSandboxShape();
+
+      // Reset sidebar headers
+      elements.printStatsDashboard.classList.add('hidden');
+      elements.robotStatsDashboard.classList.add('hidden');
+      elements.levelHeaderBar.classList.add('hidden');
+      elements.robotHeaderBar.classList.add('hidden');
+      elements.sandboxHeaderBar.classList.add('hidden');
+      elements.downloadBtn.classList.add('hidden');
+      elements.resetRobotBtn.classList.add('hidden');
+      elements.academyLevelDrawer.classList.add('hidden');
+      elements.checkChallengeBtn.classList.add('hidden');
+      elements.hintContainer.classList.add('hidden');
+      
+      // Hide drawers
+      elements.drawerShapes.classList.add('hidden');
+      elements.drawerTransforms.classList.add('hidden');
+      elements.drawerRobot.classList.add('hidden');
+      elements.drawerSandbox.classList.add('hidden');
+
+      // Reset controls assist help instruction
+      elements.controlHelpOrb.textContent = "🖱| Drag to Orbit";
+
+      // Configure visual layouts
+      if (tabName === 'academy') {
+        elements.tabAcademyBtn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-white text-indigo-600 shadow-md";
+        elements.tabLabBtn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-white hover:bg-white/10";
+        elements.tabRobotBtn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-white hover:bg-white/10";
+        elements.tabSandboxBtn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-white hover:bg-white/10";
+        
+        elements.levelHeaderBar.classList.remove('hidden');
+        elements.printStatsDashboard.classList.remove('hidden');
+        elements.downloadBtn.classList.remove('hidden');
+        elements.academyLevelDrawer.classList.remove('hidden');
+        elements.checkChallengeBtn.classList.remove('hidden');
+        elements.hintContainer.classList.remove('hidden');
+
+        elements.printCategories.classList.remove('hidden');
+        elements.robotCategories.classList.add('hidden');
+        elements.drawerShapes.classList.remove('hidden');
+        elements.drawerTitle.innerHTML = "<span>🛠️</span> Code Block Drawer";
+        
+        elements.nozzleExplainerDisplay.classList.remove('hidden');
+        elements.sandboxControlsDisplay.classList.add('hidden');
+        elements.visionTitle.innerHTML = "<span>👁️</span> 3D Printer Vision";
+        elements.visionBadge.textContent = "Slicer Explainer";
+        elements.visionBadge.className = "text-[9px] bg-sky-500/20 text-sky-300 font-bold px-2 py-0.5 rounded-full";
+
+        // Show code programmatic stack
+        document.getElementById('tour-step-workspace').classList.remove('hidden');
+        document.getElementById('tour-step-actions').classList.remove('hidden');
+        elements.paletteInstructionsLabel.classList.remove('hidden');
+
+        if (printedObjectsGroup) printedObjectsGroup.visible = true;
+        setBlockCategory('shapes');
+        loadLevel(state.currentLevel);
+
+      } else if (tabName === 'lab') {
+        elements.tabLabBtn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-white text-indigo-600 shadow-md";
+        elements.tabAcademyBtn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-white hover:bg-white/10";
+        elements.tabRobotBtn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-white hover:bg-white/10";
+        elements.tabSandboxBtn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-white hover:bg-white/10";
+        
+        elements.printStatsDashboard.classList.remove('hidden');
+        elements.downloadBtn.classList.remove('hidden');
+
+        elements.printCategories.classList.remove('hidden');
+        elements.robotCategories.classList.add('hidden');
+        elements.drawerShapes.classList.remove('hidden');
+        elements.drawerTitle.innerHTML = "<span>🛠️</span> Code Block Drawer";
+
+        elements.nozzleExplainerDisplay.classList.remove('hidden');
+        elements.sandboxControlsDisplay.classList.add('hidden');
+        elements.visionTitle.innerHTML = "<span>👁️</span> 3D Printer Vision";
+        elements.visionBadge.textContent = "Slicer Explainer";
+        elements.visionBadge.className = "text-[9px] bg-sky-500/20 text-sky-300 font-bold px-2 py-0.5 rounded-full";
+
+        document.getElementById('tour-step-workspace').classList.remove('hidden');
+        document.getElementById('tour-step-actions').classList.remove('hidden');
+        elements.paletteInstructionsLabel.classList.remove('hidden');
+
+        if (printedObjectsGroup) printedObjectsGroup.visible = true;
+        setBlockCategory('shapes');
+        elements.mascotBubbleText.innerHTML = "Welcome to the <strong>3D Creator Lab</strong>! Combine custom shapes, customize their sizing sliders, and hit <strong>Export STL</strong> when you are ready to send your designs to a 3D printer! 🐦🎨";
+
+      } else if (tabName === 'robot') {
+        elements.tabRobotBtn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-white text-indigo-600 shadow-md";
+        elements.tabAcademyBtn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-white hover:bg-white/10";
+        elements.tabLabBtn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-white hover:bg-white/10";
+        elements.tabSandboxBtn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-white hover:bg-white/10";
+        
+        elements.robotHeaderBar.classList.remove('hidden');
+        elements.robotStatsDashboard.classList.remove('hidden');
+        elements.resetRobotBtn.classList.remove('hidden');
+
+        elements.printCategories.classList.add('hidden');
+        elements.robotCategories.classList.remove('hidden');
+        elements.drawerRobot.classList.remove('hidden');
+        elements.drawerTitle.innerHTML = "<span>🤖</span> Robot Coding Drawer";
+
+        elements.nozzleExplainerDisplay.classList.remove('hidden');
+        elements.sandboxControlsDisplay.classList.add('hidden');
+        elements.visionTitle.innerHTML = "<span>👁️</span> Robot Core Logic";
+        elements.visionBadge.textContent = "Kinematic Guide";
+        elements.visionBadge.className = "text-[9px] bg-indigo-500/20 text-indigo-300 font-bold px-2 py-0.5 rounded-full";
+
+        document.getElementById('tour-step-workspace').classList.remove('hidden');
+        document.getElementById('tour-step-actions').classList.remove('hidden');
+        elements.paletteInstructionsLabel.classList.remove('hidden');
+
+        if (robotGroup) {
+          robotGroup.visible = true;
+          resetRobotSimulation();
+        }
+        elements.mascotBubbleText.innerHTML = "Meet **JayBot-9000**! 🤖 Tap on the Indigo coding blocks below to direct him to drive, spin, wave his wings, cycle glowing colors, and chirp like a digital bird!";
+      
+      } else if (tabName === 'sandbox') {
+        // NEW SANDBOX DIRECT DRAG AND DROP WORKSPACE
+        elements.tabSandboxBtn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 bg-white text-pink-600 shadow-md";
+        elements.tabAcademyBtn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-white hover:bg-white/10";
+        elements.tabLabBtn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-white hover:bg-white/10";
+        elements.tabRobotBtn.className = "px-4 py-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 text-white hover:bg-white/10";
+
+        elements.sandboxHeaderBar.classList.remove('hidden');
+        elements.printStatsDashboard.classList.remove('hidden');
+        elements.downloadBtn.classList.remove('hidden');
+
+        elements.printCategories.classList.add('hidden');
+        elements.robotCategories.classList.add('hidden');
+        elements.drawerSandbox.classList.remove('hidden');
+        elements.drawerTitle.innerHTML = "<span>🎁</span> Drag & Drop Toy Chest";
+        
+        elements.nozzleExplainerDisplay.classList.add('hidden');
+        elements.sandboxControlsDisplay.classList.remove('hidden');
+        elements.visionTitle.innerHTML = "<span>⚙️</span> Shape Customizer";
+        elements.visionBadge.textContent = "Interactive Toolbelt";
+        elements.visionBadge.className = "text-[9px] bg-pink-500/20 text-pink-300 font-bold px-2 py-0.5 rounded-full";
+
+        // Hide the block code programmatic stack elements on this page
+        document.getElementById('tour-step-workspace').classList.add('hidden');
+        document.getElementById('tour-step-actions').classList.add('hidden');
+        elements.paletteInstructionsLabel.classList.add('hidden');
+
+        elements.controlHelpOrb.textContent = "🖱| Left Click & Drag Toys!";
+
+        if (sandboxGroup) {
+          sandboxGroup.visible = true;
+        }
+        elements.mascotBubbleText.innerHTML = "Welcome to the **Toy Maker Sandbox**! 🎨 Choose any basic shape or custom toy design from the chest below. You can **literally drag them around the board with your mouse or finger**, click to highlight them, and adjust their dimensions using the sliders!";
+        recalculateSandboxDimensions();
+      }
+
+      state.workspaceBlocks = [];
+      renderWorkspace();
+    }
+
+    elements.tabAcademyBtn.addEventListener('click', () => setTab('academy'));
+    elements.tabLabBtn.addEventListener('click', () => setTab('lab'));
+    elements.tabRobotBtn.addEventListener('click', () => setTab('robot'));
+    elements.tabSandboxBtn.addEventListener('click', () => setTab('sandbox'));
+
+    function setBlockCategory(catName) {
+      state.selectedBlockCategory = catName;
+      if (catName === 'shapes') {
+        elements.catShapesBtn.className = "py-2.5 px-3 bg-amber-100 hover:bg-amber-200 border-b-4 border-amber-300 rounded-xl font-bold text-xs text-amber-800 flex items-center justify-center gap-1.5 transition-all";
+        elements.catTransformsBtn.className = "py-2.5 px-3 bg-violet-100 hover:bg-violet-200 border-b-4 border-violet-300 rounded-xl font-bold text-xs text-violet-800 flex items-center justify-center gap-1.5 transition-all";
+        elements.drawerShapes.classList.remove('hidden');
+        elements.drawerTransforms.classList.add('hidden');
+      } else {
+        elements.catTransformsBtn.className = "py-2.5 px-3 bg-violet-400 hover:bg-violet-500 border-b-4 border-violet-700 rounded-xl font-bold text-xs text-violet-950 flex items-center justify-center gap-1.5 transition-all";
+        elements.catShapesBtn.className = "py-2.5 px-3 bg-amber-100 hover:bg-amber-200 border-b-4 border-amber-300 rounded-xl font-bold text-xs text-amber-800 flex items-center justify-center gap-1.5 transition-all";
+        elements.drawerShapes.classList.add('hidden');
+        elements.drawerTransforms.classList.remove('hidden');
+      }
+    }
+
+    elements.catShapesBtn.addEventListener('click', () => setBlockCategory('shapes'));
+    elements.catTransformsBtn.addEventListener('click', () => setBlockCategory('transforms'));
+
+    function addBlock(blockType) {
+      const blockId = 'block-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+      let blockLabel = "";
+      let blockBg = "";
+      let hasCustomInput = false;
+      let minVal = 1, maxVal = 50, defaultVal = 15;
+      let inputLabel = "Size";
+
+      switch(blockType) {
+        case 'add_cube':
+          blockLabel = "📦 Create Box Shape";
+          blockBg = "from-amber-400 to-amber-500 border-amber-700 text-amber-950";
+          hasCustomInput = true;
+          inputLabel = "Side (mm)";
+          defaultVal = 20;
+          break;
+        case 'add_sphere':
+          blockLabel = "🔴 Create Ball Shape";
+          blockBg = "from-orange-400 to-orange-500 border-orange-700 text-orange-950";
+          hasCustomInput = true;
+          inputLabel = "Radius (mm)";
+          defaultVal = 12;
+          break;
+        case 'add_cone':
+          blockLabel = "📐 Create Cone Shape";
+          blockBg = "from-yellow-400 to-yellow-500 border-yellow-700 text-yellow-950";
+          hasCustomInput = true;
+          inputLabel = "Width (mm)";
+          defaultVal = 15;
+          break;
+        case 'add_cylinder':
+          blockLabel = "🧪 Create Tube Shape";
+          blockBg = "from-teal-400 to-teal-500 border-teal-700 text-teal-950";
+          hasCustomInput = true;
+          inputLabel = "Radius (mm)";
+          defaultVal = 12;
+          break;
+        case 'add_torus':
+          blockLabel = "🍩 Create Donut Shape";
+          blockBg = "from-fuchsia-400 to-fuchsia-500 border-fuchsia-700 text-fuchsia-950";
+          hasCustomInput = true;
+          inputLabel = "Radius (mm)";
+          defaultVal = 15;
+          break;
+        case 'add_pyramid':
+          blockLabel = "🔺 Create Pyramid Shape";
+          blockBg = "from-emerald-400 to-emerald-500 border-emerald-700 text-emerald-950";
+          hasCustomInput = true;
+          inputLabel = "Width (mm)";
+          defaultVal = 15;
+          break;
+        case 'move_up':
+          blockLabel = "🚀 Lift Shapes UP (+Z)";
+          blockBg = "from-violet-400 to-violet-500 border-violet-700 text-violet-950";
+          hasCustomInput = true;
+          inputLabel = "Height (mm)";
+          minVal = 5;
+          maxVal = 60;
+          defaultVal = 15;
+          break;
+        case 'move_down':
+          blockLabel = "⚓ Lower Shapes DOWN (-Z)";
+          blockBg = "from-indigo-400 to-indigo-500 border-indigo-700 text-indigo-950";
+          hasCustomInput = true;
+          inputLabel = "Height (mm)";
+          minVal = 5;
+          maxVal = 60;
+          defaultVal = 15;
+          break;
+        case 'move_left_right':
+          blockLabel = "↔️ Slide Left/Right (X)";
+          blockBg = "from-blue-400 to-blue-500 border-blue-700 text-blue-950";
+          hasCustomInput = true;
+          inputLabel = "Distance (mm)";
+          minVal = -50;
+          maxVal = 50;
+          defaultVal = 15;
+          break;
+        case 'move_front_back':
+          blockLabel = "↕️ Slide Front/Back (Y)";
+          blockBg = "from-cyan-400 to-cyan-500 border-cyan-700 text-cyan-950";
+          hasCustomInput = true;
+          inputLabel = "Distance (mm)";
+          minVal = -50;
+          maxVal = 50;
+          defaultVal = 15;
+          break;
+        case 'rotate_y':
+          blockLabel = "🔄 Spin Around (Rotate Y)";
+          blockBg = "from-purple-400 to-purple-500 border-purple-700 text-purple-950";
+          hasCustomInput = true;
+          inputLabel = "Degrees (°)";
+          minVal = -360;
+          maxVal = 360;
+          defaultVal = 45;
+          break;
+        case 'scale_shape':
+          blockLabel = "🎈 Grow Scale Multiply";
+          blockBg = "from-pink-400 to-pink-500 border-pink-700 text-pink-950";
+          hasCustomInput = true;
+          inputLabel = "Factor (x)";
+          minVal = 1;
+          maxVal = 3;
+          defaultVal = 1.5;
+          break;
+        // Robot specific blocks
+        case 'bot_forward':
+          blockLabel = "🤖 Drive Forward";
+          blockBg = "from-sky-400 to-sky-500 border-sky-700 text-sky-950";
+          hasCustomInput = true;
+          inputLabel = "Blocks";
+          minVal = 1;
+          maxVal = 10;
+          defaultVal = 3;
+          break;
+        case 'bot_backward':
+          blockLabel = "🤖 Reverse Gear";
+          blockBg = "from-indigo-400 to-indigo-500 border-indigo-700 text-indigo-950";
+          hasCustomInput = true;
+          inputLabel = "Blocks";
+          minVal = 1;
+          maxVal = 10;
+          defaultVal = 2;
+          break;
+        case 'bot_left':
+          blockLabel = "🤖 Spin Left 90°";
+          blockBg = "from-teal-400 to-teal-500 border-teal-700 text-teal-950";
+          hasCustomInput = false;
+          break;
+        case 'bot_right':
+          blockLabel = "🤖 Spin Right 90°";
+          blockBg = "from-fuchsia-400 to-fuchsia-500 border-fuchsia-700 text-fuchsia-950";
+          hasCustomInput = false;
+          break;
+        case 'bot_wave':
+          blockLabel = "🤖 Wave Jay-Wings";
+          blockBg = "from-pink-400 to-pink-500 border-pink-700 text-pink-950";
+          hasCustomInput = true;
+          inputLabel = "Times";
+          minVal = 1;
+          maxVal = 5;
+          defaultVal = 2;
+          break;
+        case 'bot_eyes':
+          blockLabel = "🤖 Rainbow Eyes";
+          blockBg = "from-amber-400 to-amber-500 border-amber-700 text-amber-950";
+          hasCustomInput = false;
+          break;
+        case 'bot_chirp':
+          blockLabel = "🤖 Tweet Chirp! 🔊";
+          blockBg = "from-purple-400 to-purple-500 border-purple-700 text-purple-950";
+          hasCustomInput = false;
+          break;
+      }
+
+      const blockObj = {
+        id: blockId,
+        type: blockType,
+        label: blockLabel,
+        colorClass: blockBg,
+        hasInput: hasCustomInput,
+        inputValue: defaultVal,
+        min: minVal,
+        max: maxVal,
+        inputLabel: inputLabel
+      };
+
+      state.workspaceBlocks.push(blockObj);
+      renderWorkspace();
+    }
+
+    function removeBlock(blockId) {
+      state.workspaceBlocks = state.workspaceBlocks.filter(b => b.id !== blockId);
+      renderWorkspace();
+    }
+
+    function moveBlockUp(index) {
+      if (index === 0) return;
+      const temp = state.workspaceBlocks[index];
+      state.workspaceBlocks[index] = state.workspaceBlocks[index - 1];
+      state.workspaceBlocks[index - 1] = temp;
+      renderWorkspace();
+    }
+
+    function moveBlockDown(index) {
+      if (index >= state.workspaceBlocks.length - 1) return;
+      const temp = state.workspaceBlocks[index];
+      state.workspaceBlocks[index] = state.workspaceBlocks[index + 1];
+      state.workspaceBlocks[index + 1] = temp;
+      renderWorkspace();
+    }
+
+    function updateBlockInputValue(blockId, newVal) {
+      const block = state.workspaceBlocks.find(b => b.id === blockId);
+      if (block) {
+        block.inputValue = parseFloat(newVal) || block.min;
+      }
+    }
+
+    function renderWorkspace() {
+      const container = elements.workspaceStack;
+      
+      if (state.workspaceBlocks.length === 0) {
+        elements.workspaceEmptyState.classList.remove('hidden');
+        if (state.currentTab !== 'robot' && state.currentTab !== 'sandbox') {
+          while(printedObjectsGroup.children.length > 0){
+            printedObjectsGroup.remove(printedObjectsGroup.children[0]);
+          }
+          updatePrintStats(0, 0, [0,0,0]);
+        } else if (state.currentTab === 'robot') {
+          resetRobotSimulation();
+        }
+        return;
+      }
+      
+      elements.workspaceEmptyState.classList.add('hidden');
+      
+      const cachedValues = {};
+      document.querySelectorAll('.block-input').forEach(inp => {
+        cachedValues[inp.dataset.id] = inp.value;
+      });
+
+      container.innerHTML = '';
+
+      state.workspaceBlocks.forEach((block, index) => {
+        const blockDiv = document.createElement('div');
+        blockDiv.className = `coding-block bg-gradient-to-r ${block.colorClass} p-3 flex items-center justify-between shadow-lg relative border-b-4 select-none`;
+        blockDiv.dataset.id = block.id;
+
+        const upArrow = index > 0 ? `<button onclick="moveBlockUp(${index})" class="text-xs hover:bg-black/10 rounded p-1">🔼</button>` : '';
+        const downArrow = index < state.workspaceBlocks.length - 1 ? `<button onclick="moveBlockDown(${index})" class="text-xs hover:bg-black/10 rounded p-1">🔽</button>` : '';
+
+        let inputMarkup = '';
+        if (block.hasInput) {
+          const val = cachedValues[block.id] !== undefined ? cachedValues[block.id] : block.inputValue;
+          inputMarkup = `
+            <div class="flex items-center gap-1 bg-white/40 border border-black/10 px-2 py-0.5 rounded-lg text-[11px] font-bold">
+              <span>${block.inputLabel}:</span>
+              <input type="number" 
+                     data-id="${block.id}" 
+                     class="block-input w-12 bg-white rounded border border-slate-300 text-center px-1 text-slate-800 py-0.5" 
+                     min="${block.min}" 
+                     max="${block.max}" 
+                     value="${val}" 
+                     onchange="updateBlockInputValue('${block.id}', this.value)">
+            </div>
+          `;
+        }
+
+        blockDiv.innerHTML = `
+          <div class="flex items-center gap-2">
+            <div class="flex flex-col gap-0.5 shrink-0 bg-black/10 rounded-lg p-0.5">
+              ${upArrow}
+              ${downArrow}
+            </div>
+            <div>
+              <span class="text-xs font-kids block">${block.label}</span>
+              ${inputMarkup}
+            </div>
+          </div>
+          <button onclick="removeBlock('${block.id}')" class="bg-red-500/20 hover:bg-red-500/40 text-red-950 font-bold text-sm w-8 h-8 rounded-full border border-red-500/20 flex items-center justify-center transition-all">
+            ✕
+          </button>
+        `;
+
+        container.appendChild(blockDiv);
+      });
+    }
+
+    elements.clearProgramBtn.addEventListener('click', () => {
+      if (state.currentTab === 'sandbox') {
+        // Wipe sandbox shapes
+        while (sandboxGroup.children.length > 0) {
+          sandboxGroup.remove(sandboxGroup.children[0]);
+        }
+        deselectSandboxShape();
+        recalculateSandboxDimensions();
+        confetti({ particleCount: 40, spread: 40 });
+        return;
+      }
+
+      const blocks = elements.workspaceStack.querySelectorAll('.coding-block');
+      if (blocks.length === 0) return;
+
+      confetti({
+        particleCount: 45,
+        spread: 60,
+        origin: { x: 0.15, y: 0.7 },
+        colors: ['#cbd5e1', '#e2e8f0', '#94a3b8', '#bae6fd']
+      });
+
+      blocks.forEach((block, idx) => {
+        block.classList.add('animate-wipe');
+        block.style.animationDelay = `${idx * 40}ms`;
+      });
+
+      setTimeout(() => {
+        state.workspaceBlocks = [];
+        renderWorkspace();
+      }, 450 + (blocks.length * 40));
+    });
+
+    function run3DPrintCompilation() {
+      while (printedObjectsGroup.children.length > 0) {
+        printedObjectsGroup.remove(printedObjectsGroup.children[0]);
+      }
+
+      let currentZOffset = 0; 
+      let currentXOffset = 0;
+      let currentYOffset = 0;
+      let currentRotationY = 0;
+      let currentScaleMultiplier = 1.0; 
+      let colorIndex = 0;
+
+      state.workspaceBlocks.forEach((block) => {
+        const elementVal = parseFloat(block.inputValue) || block.min;
+
+        if (block.type === 'move_up') {
+          currentZOffset += elementVal;
+        } else if (block.type === 'move_down') {
+          currentZOffset -= elementVal;
+        } else if (block.type === 'move_left_right') {
+          currentXOffset += elementVal;
+        } else if (block.type === 'move_front_back') {
+          currentYOffset += elementVal;
+        } else if (block.type === 'rotate_y') {
+          currentRotationY += (elementVal * Math.PI) / 180; 
+        } else if (block.type === 'scale_shape') {
+          currentScaleMultiplier *= elementVal;
+        } else if (block.type === 'add_cube') {
+          const side = elementVal * currentScaleMultiplier;
+          const geo = new THREE.BoxGeometry(side, side, side);
+          const mat = new THREE.MeshStandardMaterial({
+            color: SHAPE_COLORS[colorIndex % SHAPE_COLORS.length],
+            roughness: 0.3,
+            metalness: 0.1
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(currentXOffset, currentZOffset + (side/2), currentYOffset);
+          mesh.rotation.y = currentRotationY;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          printedObjectsGroup.add(mesh);
+          colorIndex++;
+        } else if (block.type === 'add_sphere') {
+          const rad = elementVal * currentScaleMultiplier;
+          const geo = new THREE.SphereGeometry(rad, 32, 32);
+          const mat = new THREE.MeshStandardMaterial({
+            color: SHAPE_COLORS[colorIndex % SHAPE_COLORS.length],
+            roughness: 0.2,
+            metalness: 0.1
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(currentXOffset, currentZOffset + rad, currentYOffset);
+          mesh.rotation.y = currentRotationY;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          printedObjectsGroup.add(mesh);
+          colorIndex++;
+        } else if (block.type === 'add_cone') {
+          const radius = (elementVal / 2) * currentScaleMultiplier;
+          const height = (elementVal * 1.5) * currentScaleMultiplier;
+          const geo = new THREE.ConeGeometry(radius, height, 32);
+          const mat = new THREE.MeshStandardMaterial({
+            color: SHAPE_COLORS[colorIndex % SHAPE_COLORS.length],
+            roughness: 0.3,
+            metalness: 0.1
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(currentXOffset, currentZOffset + (height / 2), currentYOffset);
+          mesh.rotation.y = currentRotationY;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          printedObjectsGroup.add(mesh);
+          colorIndex++;
+        } else if (block.type === 'add_cylinder') {
+          const radius = elementVal * currentScaleMultiplier;
+          const height = (elementVal * 1.8) * currentScaleMultiplier;
+          const geo = new THREE.CylinderGeometry(radius, radius, height, 32);
+          const mat = new THREE.MeshStandardMaterial({
+            color: SHAPE_COLORS[colorIndex % SHAPE_COLORS.length],
+            roughness: 0.3,
+            metalness: 0.1
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(currentXOffset, currentZOffset + (height / 2), currentYOffset);
+          mesh.rotation.y = currentRotationY;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          printedObjectsGroup.add(mesh);
+          colorIndex++;
+        } else if (block.type === 'add_torus') {
+          const radius = elementVal * currentScaleMultiplier;
+          const tubeRadius = (elementVal * 0.3) * currentScaleMultiplier;
+          const geo = new THREE.TorusGeometry(radius, tubeRadius, 16, 100);
+          const mat = new THREE.MeshStandardMaterial({
+            color: SHAPE_COLORS[colorIndex % SHAPE_COLORS.length],
+            roughness: 0.3,
+            metalness: 0.1
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(currentXOffset, currentZOffset + (radius + tubeRadius), currentYOffset);
+          mesh.rotation.x = Math.PI / 2; 
+          mesh.rotation.y = currentRotationY;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          printedObjectsGroup.add(mesh);
+          colorIndex++;
+        } else if (block.type === 'add_pyramid') {
+          const radius = elementVal * currentScaleMultiplier;
+          const height = (elementVal * 1.5) * currentScaleMultiplier;
+          const geo = new THREE.ConeGeometry(radius, height, 4); 
+          const mat = new THREE.MeshStandardMaterial({
+            color: SHAPE_COLORS[colorIndex % SHAPE_COLORS.length],
+            roughness: 0.3,
+            metalness: 0.1
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(currentXOffset, currentZOffset + (height / 2), currentYOffset);
+          mesh.rotation.y = currentRotationY + Math.PI / 4; 
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          printedObjectsGroup.add(mesh);
+          colorIndex++;
+        }
+      });
+
+      recalculateDimensions();
+
+      printedObjectsGroup.position.y = 15;
+      const targetY = 0;
+      let bounceVel = -2;
+      const bounceAnim = () => {
+        if (printedObjectsGroup.position.y > targetY) {
+          printedObjectsGroup.position.y += bounceVel;
+          bounceVel -= 0.1;
+          requestAnimationFrame(bounceAnim);
+        } else {
+          printedObjectsGroup.position.y = targetY;
+        }
+      };
+      bounceAnim();
+    }
+
+    let isRobotAnimating = false;
+    function runRobotSimulation() {
+      if (isRobotAnimating) return;
+      isRobotAnimating = true;
+      
+      let stepIndex = 0;
+      state.robotStats.stepsCount = 0;
+      state.robotStats.chirpsCount = 0;
+      
+      elements.robotStatSteps.textContent = "0 moves";
+      elements.robotStatChirps.textContent = "0 tweets";
+
+      function executeNextBlock() {
+        if (stepIndex >= state.workspaceBlocks.length) {
+          isRobotAnimating = false;
+          elements.mascotBubbleText.innerHTML = "🤖 **JayBot Program Finished!** All commands completed cleanly inside the arena grid!";
+          confetti({ particleCount: 30, spread: 30 });
+          return;
+        }
+
+        const block = state.workspaceBlocks[stepIndex];
+        const val = block.inputValue || 1;
+        stepIndex++;
+
+        state.robotStats.stepsCount++;
+        elements.robotStatSteps.textContent = `${state.robotStats.stepsCount} moves`;
+
+        if (block.type === 'bot_forward') {
+          const dx = Math.sin(state.botRotation) * (val * 8);
+          const dz = Math.cos(state.botRotation) * (val * 8);
+          
+          state.botPosition.x += dx;
+          state.botPosition.z += dz;
+          
+          animateRobotMovement(state.botPosition.x, state.botPosition.z, state.botRotation, () => {
+            executeNextBlock();
+          });
+
+        } else if (block.type === 'bot_backward') {
+          const dx = -Math.sin(state.botRotation) * (val * 8);
+          const dz = -Math.cos(state.botRotation) * (val * 8);
+          
+          state.botPosition.x += dx;
+          state.botPosition.z += dz;
+
+          animateRobotMovement(state.botPosition.x, state.botPosition.z, state.botRotation, () => {
+            executeNextBlock();
+          });
+
+        } else if (block.type === 'bot_left') {
+          state.botRotation += Math.PI / 2; 
+          animateRobotMovement(state.botPosition.x, state.botPosition.z, state.botRotation, () => {
+            executeNextBlock();
+          });
+
+        } else if (block.type === 'bot_right') {
+          state.botRotation -= Math.PI / 2; 
+          animateRobotMovement(state.botPosition.x, state.botPosition.z, state.botRotation, () => {
+            executeNextBlock();
+          });
+
+        } else if (block.type === 'bot_wave') {
+          animateRobotWave(val, () => {
+            executeNextBlock();
+          });
+
+        } else if (block.type === 'bot_eyes') {
+          animateRobotEyes(() => {
+            executeNextBlock();
+          });
+
+        } else if (block.type === 'bot_chirp') {
+          synthTweetChirp();
+          state.robotStats.chirpsCount++;
+          elements.robotStatChirps.textContent = `${state.robotStats.chirpsCount} tweets`;
+          animateRobotJump(() => {
+            executeNextBlock();
+          });
+        } else {
+          executeNextBlock();
+        }
+      }
+
+      executeNextBlock();
+    }
+
+    function animateRobotMovement(targetX, targetZ, targetRot, onComplete) {
+      let t = 0;
+      const startX = robotGroup.position.x;
+      const startZ = robotGroup.position.z;
+      const startRot = robotGroup.rotation.y;
+
+      if (targetX > 70) targetX = 70;
+      if (targetX < -70) targetX = -70;
+      if (targetZ > 70) targetZ = 70;
+      if (targetZ < -70) targetZ = -70;
+
+      function move() {
+        t += 0.05;
+        if (t < 1) {
+          robotGroup.position.x = THREE.MathUtils.lerp(startX, targetX, t);
+          robotGroup.position.z = THREE.MathUtils.lerp(startZ, targetZ, t);
+          robotGroup.rotation.y = THREE.MathUtils.lerp(startRot, targetRot, t);
+          
+          robotGroup.position.y = 4 + Math.sin(t * Math.PI) * 1.5;
+
+          elements.robotTelemetry.textContent = `X:${Math.round(robotGroup.position.x)} Z:${Math.round(robotGroup.position.z)}`;
+          requestAnimationFrame(move);
+        } else {
+          robotGroup.position.x = targetX;
+          robotGroup.position.z = targetZ;
+          robotGroup.rotation.y = targetRot;
+          robotGroup.position.y = 4;
+          elements.robotTelemetry.textContent = `X:${Math.round(targetX)} Z:${Math.round(targetZ)}`;
+          onComplete();
+        }
+      }
+      move();
+    }
+
+    function animateRobotWave(times, onComplete) {
+      let currentWave = 0;
+      let waveT = 0;
+      let up = true;
+
+      function wave() {
+        waveT += 0.15;
+        if (up) {
+          robotLeftWing.rotation.z = THREE.MathUtils.lerp(0.2, -1.2, waveT);
+          robotRightWing.rotation.z = THREE.MathUtils.lerp(-0.2, 1.2, waveT);
+        } else {
+          robotLeftWing.rotation.z = THREE.MathUtils.lerp(-1.2, 0.2, waveT);
+          robotRightWing.rotation.z = THREE.MathUtils.lerp(1.2, -0.2, waveT);
+        }
+
+        if (waveT >= 1) {
+          waveT = 0;
+          if (up) {
+            up = false;
+          } else {
+            up = true;
+            currentWave++;
+          }
+        }
+
+        if (currentWave < times) {
+          requestAnimationFrame(wave);
+        } else {
+          robotLeftWing.rotation.z = 0.2;
+          robotRightWing.rotation.z = -0.2;
+          onComplete();
+        }
+      }
+      wave();
+    }
+
+    function animateRobotEyes(onComplete) {
+      let t = 0;
+      const colors = [0xff0000, 0x00ff00, 0x0000ff, 0xffff00, 0xff00ff, 0x00ffff, 0x0284c7];
+      let colorIdx = 0;
+
+      function blink() {
+        t += 0.04;
+        if (t < 1) {
+          if (Math.floor(t * 10) % 2 === 0) {
+            robotEyesLight.color.setHex(colors[colorIdx % colors.length]);
+            colorIdx++;
+          }
+          requestAnimationFrame(blink);
+        } else {
+          robotEyesLight.color.setHex(0x00ffff); 
+          onComplete();
+        }
+      }
+      blink();
+    }
+
+    function animateRobotJump(onComplete) {
+      let t = 0;
+      function jump() {
+        t += 0.08;
+        if (t < 1) {
+          robotGroup.position.y = 4 + Math.sin(t * Math.PI) * 6;
+          robotHeadMesh.rotation.x = Math.sin(t * Math.PI * 2) * 0.3;
+          requestAnimationFrame(jump);
+        } else {
+          robotGroup.position.y = 4;
+          robotHeadMesh.rotation.x = 0;
+          onComplete();
+        }
+      }
+      jump();
+    }
+
+    function resetRobotSimulation() {
+      state.botPosition = { x: 0, z: 0 };
+      state.botRotation = 0;
+      
+      if (robotGroup) {
+        robotGroup.position.set(0, 4, 0);
+        robotGroup.rotation.set(0, 0, 0);
+      }
+      
+      elements.robotTelemetry.textContent = "X:0 Z:0";
+      state.robotStats.stepsCount = 0;
+      state.robotStats.chirpsCount = 0;
+      
+      elements.robotStatSteps.textContent = "0 moves";
+      elements.robotStatChirps.textContent = "0 tweets";
+    }
+
+    elements.resetRobotBtn.addEventListener('click', resetRobotSimulation);
+
+    function runCode() {
+      if (state.currentTab === 'robot') {
+        runRobotSimulation();
+      } else {
+        run3DPrintCompilation();
+      }
+    }
+
+    elements.runCodeBtn.addEventListener('click', runCode);
+
+    function spawnSandboxShape(type) {
+      let geometry, material, mesh;
+      const meshColor = SHAPE_COLORS[Math.floor(Math.random() * SHAPE_COLORS.length)];
+      const standardMat = new THREE.MeshStandardMaterial({
+        color: meshColor,
+        roughness: 0.3,
+        metalness: 0.1
+      });
+
+      // Spawn near origin but slightly offset so they don't pile up exactly
+      const startX = (Math.random() - 0.5) * 20;
+      const startZ = (Math.random() - 0.5) * 20;
+      const standardY = 15; // standard offset above ground for drop animation
+
+      // Determine geometry type
+      if (type === 'box') {
+        geometry = new THREE.BoxGeometry(16, 16, 16);
+        mesh = new THREE.Mesh(geometry, standardMat);
+        mesh.userData = { customType: 'Box', volume: 16*16*16 };
+      } else if (type === 'sphere') {
+        geometry = new THREE.SphereGeometry(10, 32, 32);
+        mesh = new THREE.Mesh(geometry, standardMat);
+        mesh.userData = { customType: 'Ball', volume: (4/3)*Math.PI*1000 };
+      } else if (type === 'cone') {
+        geometry = new THREE.ConeGeometry(8, 20, 32);
+        mesh = new THREE.Mesh(geometry, standardMat);
+        mesh.userData = { customType: 'Cone', volume: (1/3)*Math.PI*64*20 };
+      } else if (type === 'cylinder') {
+        geometry = new THREE.CylinderGeometry(8, 8, 20, 32);
+        mesh = new THREE.Mesh(geometry, standardMat);
+        mesh.userData = { customType: 'Tube', volume: Math.PI*64*20 };
+      } else if (type === 'donut') {
+        geometry = new THREE.TorusGeometry(10, 3, 16, 100);
+        mesh = new THREE.Mesh(geometry, standardMat);
+        mesh.userData = { customType: 'Donut', volume: 2*Math.PI*Math.PI*10*9 };
+      } else if (type === 'pyramid') {
+        geometry = new THREE.ConeGeometry(10, 16, 4);
+        mesh = new THREE.Mesh(geometry, standardMat);
+        mesh.userData = { customType: 'Pyramid', volume: (1/3)*100*16 };
+      } 
+      // --- CUTE TOY PIECES ---
+      else if (type === 'spire') {
+        // Compound Spire: Cylinder bottom + Cone top
+        const group = new THREE.Group();
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 14, 24), standardMat);
+        base.position.y = 7;
+        base.castShadow = true;
+        const top = new THREE.Mesh(new THREE.ConeGeometry(6, 10, 24), new THREE.MeshStandardMaterial({color: 0xec4899, roughness: 0.3}));
+        top.position.y = 19;
+        top.castShadow = true;
+        group.add(base);
+        group.add(top);
+        mesh = group;
+        mesh.userData = { customType: 'Castle Spire', volume: (Math.PI*25*14) + ((1/3)*Math.PI*36*10) };
+      } else if (type === 'heart') {
+        // Compound Heart design (Using Extrude shape)
+        const heartShape = new THREE.Shape();
+        const s = 10;
+        heartShape.moveTo(0, s * 0.25);
+        heartShape.bezierCurveTo(s * 0.1, s * 0.55, s * 0.5, s * 0.55, s * 0.5, s * 0.15);
+        heartShape.bezierCurveTo(s * 0.5, -s * 0.2, s * 0.15, -s * 0.45, 0, -s * 0.6);
+        heartShape.bezierCurveTo(-s * 0.15, -s * 0.45, -s * 0.5, -s * 0.2, -s * 0.5, s * 0.15);
+        heartShape.bezierCurveTo(-s * 0.5, s * 0.55, -s * 0.1, s * 0.55, 0, s * 0.25);
+        
+        const extrudeSettings = { depth: 5, bevelEnabled: true, bevelThickness: 1, bevelSize: 0.5, bevelSegments: 3, curveSegments: 32 };
+        geometry = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+        geometry.center();
+        geometry.rotateX(Math.PI/2);
+        mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({color: 0xef4444, roughness: 0.2}));
+        mesh.userData = { customType: 'Love Heart', volume: 800 };
+      } else if (type === 'star') {
+        // Extruded Star trophy
+        const starShape = new THREE.Shape();
+        const numPoints = 5;
+        const outerR = 10;
+        const innerR = 5;
+        for (let i = 0; i < numPoints * 2; i++) {
+          const angle = (i * Math.PI) / numPoints - Math.PI / 2;
+          const r = i % 2 === 0 ? outerR : innerR;
+          starShape.lineTo(r * Math.cos(angle), r * Math.sin(angle));
+        }
+        starShape.closePath();
+        const extrudeSettings = { depth: 5, bevelEnabled: true, bevelThickness: 1, bevelSize: 0.5, bevelSegments: 3 };
+        geometry = new THREE.ExtrudeGeometry(starShape, extrudeSettings);
+        geometry.center();
+        geometry.rotateX(Math.PI/2);
+        mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({color: 0xeab308, roughness: 0.2, metalness: 0.5}));
+        mesh.userData = { customType: 'Star Trophy', volume: 600 };
+      } else if (type === 'wheel') {
+        // Extruded tire donut
+        geometry = new THREE.TorusGeometry(8, 3, 16, 48);
+        geometry.rotateX(Math.PI/2);
+        mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({color: 0x1e293b, roughness: 0.8}));
+        mesh.userData = { customType: 'Toy Wheel', volume: 400 };
+      } else if (type === 'mushroom') {
+        const group = new THREE.Group();
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(3, 4, 10, 16), new THREE.MeshStandardMaterial({color: 0xf8fafc, roughness: 0.5}));
+        stem.position.y = 5;
+        stem.castShadow = true;
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(7, 16, 16, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({color: 0xef4444, roughness: 0.3}));
+        cap.position.y = 8;
+        cap.castShadow = true;
+        group.add(stem);
+        group.add(cap);
+        mesh = group;
+        mesh.userData = { customType: 'Mushroom Toy', volume: (Math.PI*12*10) + ((2/3)*Math.PI*343) };
+      }
+
+      // Configure spatial properties and calculate exact bottom alignment offset
+      mesh.position.set(startX, 0, startZ);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+
+      // Compute bounding box dynamically so that the base of the toy rests perfectly at Y=0
+      const tempBBox = new THREE.Box3().setFromObject(mesh);
+      const restingY = -tempBBox.min.y;
+
+      // Assign custom variables for selector toolbelt
+      mesh.userData.id = 'sandbox-obj-' + state.sandboxUniqueIdCounter++;
+      mesh.userData.restingY = restingY;
+      mesh.userData.liftZ = 0;
+      mesh.userData.scaleFactor = 1.0;
+      mesh.userData.spinRotation = 0;
+      mesh.userData.colorHex = "#3b82f6";
+      if (mesh instanceof THREE.Mesh) {
+        mesh.userData.colorHex = "#" + mesh.material.color.getHexString();
+      }
+
+      sandboxGroup.add(mesh);
+      selectSandboxShape(mesh);
+
+      // Spawn slightly above its resting height and drop down smoothly with a bounce
+      mesh.position.y = restingY + standardY;
+      const targetY = restingY;
+      const dropAnim = () => {
+        if (mesh.position.y > targetY) {
+          mesh.position.y -= 0.5;
+          if (mesh.position.y < targetY) mesh.position.y = targetY;
+          requestAnimationFrame(dropAnim);
+        } else {
+          mesh.position.y = targetY;
+          recalculateSandboxDimensions();
+        }
+      };
+      dropAnim();
+    }
+
+    function selectSandboxShape(mesh) {
+      selectedSandboxObject = mesh;
+      state.selectedSandboxObjId = mesh.userData.id;
+
+      elements.sandboxSelectedName.textContent = mesh.userData.customType;
+      elements.sandboxControlZ.value = mesh.userData.liftZ;
+      elements.sandboxControlScale.value = mesh.userData.scaleFactor;
+      elements.sandboxControlRotation.value = mesh.userData.spinRotation;
+      
+      elements.sandboxControlColor.value = mesh.userData.colorHex;
+
+      selectionOutlineHelper.setFromObject(mesh);
+      selectionOutlineHelper.visible = true;
+
+      elements.sandboxSelectionInstructions.textContent = "Shape selected! Use the panel tools to adjust!";
+    }
+
+    function deselectSandboxShape() {
+      selectedSandboxObject = null;
+      state.selectedSandboxObjId = null;
+      selectionOutlineHelper.visible = false;
+      elements.sandboxSelectionInstructions.textContent = "Drag toys directly or tap them to adjust!";
+    }
+
+    function deleteSelectedSandboxShape() {
+      if (!selectedSandboxObject) return;
+      sandboxGroup.remove(selectedSandboxObject);
+      deselectSandboxShape();
+      recalculateSandboxDimensions();
+      confetti({ particleCount: 15, spread: 30 });
+    }
+
+    // Connect slider inputs for active sandbox object (Sits the shapes flush against the floor)
+    elements.sandboxControlZ.addEventListener('input', (e) => {
+      if (!selectedSandboxObject) return;
+      const val = parseFloat(e.target.value);
+      selectedSandboxObject.userData.liftZ = val;
+      // Set height absolute value relative to its computed baseline resting height
+      selectedSandboxObject.position.y = (selectedSandboxObject.userData.restingY || 0) + val;
+      selectionOutlineHelper.setFromObject(selectedSandboxObject);
+      recalculateSandboxDimensions();
+    });
+
+    elements.sandboxControlScale.addEventListener('input', (e) => {
+      if (!selectedSandboxObject) return;
+      const val = parseFloat(e.target.value);
+      selectedSandboxObject.userData.scaleFactor = val;
+      selectedSandboxObject.scale.set(val, val, val);
+      
+      // Recalculate baseline offset so scaling doesn't sink the object below the floor
+      const tempBBox = new THREE.Box3().setFromObject(selectedSandboxObject);
+      // Remove current relative lift when calculating scale bounding-box baseline
+      const rawMinY = tempBBox.min.y - selectedSandboxObject.userData.liftZ;
+      const restingY = -rawMinY;
+      
+      selectedSandboxObject.userData.restingY = restingY;
+      selectedSandboxObject.position.y = restingY + selectedSandboxObject.userData.liftZ;
+      
+      selectionOutlineHelper.setFromObject(selectedSandboxObject);
+      recalculateSandboxDimensions();
+    });
+
+    elements.sandboxControlRotation.addEventListener('input', (e) => {
+      if (!selectedSandboxObject) return;
+      const val = parseFloat(e.target.value);
+      selectedSandboxObject.userData.spinRotation = val;
+      selectedSandboxObject.rotation.y = (val * Math.PI) / 180;
+      selectionOutlineHelper.setFromObject(selectedSandboxObject);
+    });
+
+    elements.sandboxControlColor.addEventListener('input', (e) => {
+      if (!selectedSandboxObject) return;
+      const colorHex = e.target.value;
+      selectedSandboxObject.userData.colorHex = colorHex;
+      
+      selectedSandboxObject.traverse((node) => {
+        if (node instanceof THREE.Mesh) {
+          node.material.color.set(colorHex);
+        }
+      });
+    });
+
+    function recalculateSandboxDimensions() {
+      if (!sandboxGroup || sandboxGroup.children.length === 0) {
+        updatePrintStats(0, 0, [0,0,0]);
+        return;
+      }
+
+      const bbox = new THREE.Box3().setFromObject(sandboxGroup);
+      const sizeVec = new THREE.Vector3();
+      bbox.getSize(sizeVec);
+
+      const width = Math.max(0.1, sizeVec.x);
+      const depth = Math.max(0.1, sizeVec.z);
+      const height = Math.max(0.1, sizeVec.y);
+
+      let totalVolumeCm3 = 0;
+      sandboxGroup.children.forEach((obj) => {
+        const factor = obj.userData.scaleFactor || 1;
+        const volume = obj.userData.volume || 100;
+        totalVolumeCm3 += (volume * Math.pow(factor, 3));
+      });
+
+      totalVolumeCm3 = totalVolumeCm3 / 1000.0;
+      const weightGrams = Math.max(0.1, totalVolumeCm3 * 1.24 * 0.20); 
+      const totalPrintMinutes = Math.round(5 + (weightGrams * 2.5));
+
+      updatePrintStats(totalPrintMinutes, weightGrams, [width, depth, height]);
+    }
+
+    function recalculateDimensions() {
+      if (state.currentTab === 'sandbox') {
+        recalculateSandboxDimensions();
+        return;
+      }
+
+      if (!printedObjectsGroup || printedObjectsGroup.children.length === 0) {
+        updatePrintStats(0, 0, [0,0,0]);
+        return;
+      }
+
+      const bbox = new THREE.Box3().setFromObject(printedObjectsGroup);
+      const sizeVec = new THREE.Vector3();
+      bbox.getSize(sizeVec);
+
+      const width = Math.max(0.1, sizeVec.x);
+      const depth = Math.max(0.1, sizeVec.z);
+      const height = Math.max(0.1, sizeVec.y);
+
+      let totalVolumeCm3 = 0;
+      printedObjectsGroup.children.forEach(mesh => {
+        const geom = mesh.geometry;
+        if (geom instanceof THREE.BoxGeometry) {
+          const p = geom.parameters;
+          totalVolumeCm3 += (p.width * p.height * p.depth);
+        } else if (geom instanceof THREE.SphereGeometry) {
+          const r = geom.parameters.radius;
+          totalVolumeCm3 += ((4/3) * Math.PI * Math.pow(r, 3));
+        } else if (geom instanceof THREE.ConeGeometry) {
+          const r = geom.parameters.radius;
+          const h = geom.parameters.height;
+          totalVolumeCm3 += ((1/3) * Math.PI * Math.pow(r, 2) * h);
+        } else if (geom instanceof THREE.CylinderGeometry) {
+          const r = geom.parameters.radiusTop;
+          const h = geom.parameters.height;
+          totalVolumeCm3 += (Math.PI * Math.pow(r, 2) * h);
+        } else if (geom instanceof THREE.TorusGeometry) {
+          const r = geom.parameters.radius;
+          const t = geom.parameters.tube;
+          totalVolumeCm3 += (2 * Math.pow(Math.PI, 2) * r * Math.pow(t, 2));
+        }
+      });
+
+      totalVolumeCm3 = totalVolumeCm3 / 1000.0;
+      const weightGrams = Math.max(0.1, totalVolumeCm3 * 1.24 * 0.20); 
+      const totalPrintMinutes = Math.round(5 + (weightGrams * 2.5));
+
+      updatePrintStats(totalPrintMinutes, weightGrams, [width, depth, height]);
+    }
+
+    function updatePrintStats(minutes, grams, dimensions) {
+      if (minutes === 0) {
+        elements.printTime.textContent = "0 mins";
+        elements.printWeight.textContent = "0 grams";
+        elements.printCompare.textContent = "Empty build plate";
+        elements.printSize.textContent = "0 x 0 x 0 mm";
+        return;
+      }
+
+      elements.printTime.textContent = `${minutes} mins`;
+      elements.printWeight.textContent = `${grams.toFixed(1)} grams`;
+
+      let funText = "";
+      if (grams < 2) {
+        funText = "Weighs as much as a postage stamp!";
+      } else if (grams < 5) {
+        funText = "Weighs like 4 gummy bears!";
+      } else if (grams < 10) {
+        funText = "Light as a standard LEGO brick!";
+      } else if (grams < 20) {
+        funText = "As heavy as an empty juice box!";
+      } else {
+        funText = "Weighs as much as a small bird! 🐦";
+      }
+      elements.printCompare.textContent = funText;
+
+      const [x, z, y] = dimensions; 
+      elements.printSize.textContent = `${Math.round(x)} x ${Math.round(z)} x ${Math.round(y)} mm`;
+    }
+
+    function checkChallenge() {
+      if (state.currentTab !== 'academy') return;
+      
+      const level = ACADEMY_LEVELS[state.currentLevel];
+      if (!level) return;
+
+      runCode();
+
+      const isCompleted = level.check(state.workspaceBlocks);
+
+      if (isCompleted) {
+        confetti({
+          particleCount: 150,
+          spread: 80,
+          origin: { y: 0.6 },
+          colors: ['#3b82f6', '#f59e0b', '#10b981', '#ec4899']
+        });
+
+        elements.mascotBubbleText.innerHTML = `🎉 <strong>Great job, Maker!</strong> ${level.successMsg} Click another level or try the Creator Lab!`;
+
+        triggerModal(
+          "⭐ Puzzle Solved! ⭐",
+          `<div class="space-y-3 font-medium">
+            <p class="text-slate-600">Jay is super proud of you! You have successfully mastered <strong>${level.title}</strong>.</p>
+            <div class="text-4xl text-center py-2">🏆🐦🌈</div>
+            <p class="text-xs bg-blue-50 border border-blue-200 text-blue-700 p-2.5 rounded-xl">Awesome programming! Next, try exporting this shape to a 3D Print STL file, or choose another level directly!</p>
+          </div>`
+        );
+
+        if (state.currentLevel < 15) {
+          setTimeout(() => {
+            loadLevel(state.currentLevel + 1);
+          }, 4500);
+        }
+      } else {
+        elements.mascotBubbleText.innerHTML = `⚠️ <strong>HMM, NOT QUITE!</strong> Look at the level description again. We need to follow the rules carefully to complete this puzzle! Give it another shot!`;
+        
+        triggerModal(
+          "Let's Try Again!",
+          `<div class="space-y-3 font-medium text-slate-600 text-sm">
+            <p>Your program script doesn't quite match the level goals yet.</p>
+            <div class="bg-amber-50 border border-amber-200 text-amber-800 p-3 rounded-xl text-xs">
+              <strong>Level Rule Check:</strong> ${level.goalText}
+            </div>
+            <p class="text-xs">Adjust your coding blocks and hit <strong>Check Puzzle</strong> to try again!</p>
+          </div>`,
+          false
+        );
+      }
+    }
+
+    elements.checkChallengeBtn.addEventListener('click', checkChallenge);
+
+    function createJayBot3DModel() {
+      robotGroup = new THREE.Group();
+      robotGroup.position.set(0, 4, 0);
+
+      const brightBlueMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.3, metalness: 0.1 });
+      const deepBlueMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.3, metalness: 0.2 });
+      const blackMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+      const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+      const orangeBeakMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.2 });
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
+
+      const bodyGeo = new THREE.SphereGeometry(4.5, 32, 32);
+      const bodyMesh = new THREE.Mesh(bodyGeo, brightBlueMat);
+      bodyMesh.scale.set(1, 1.25, 1); 
+      bodyMesh.position.y = 4.5;
+      bodyMesh.castShadow = true;
+      bodyMesh.receiveShadow = true;
+      robotGroup.add(bodyMesh);
+
+      const chestGeo = new THREE.SphereGeometry(4.6, 32, 32);
+      const chestMesh = new THREE.Mesh(chestGeo, whiteMat);
+      chestMesh.scale.set(0.8, 0.9, 0.5); 
+      chestMesh.position.set(0, 4.2, 1.8); 
+      robotGroup.add(chestMesh);
+
+      const collarGeo = new THREE.TorusGeometry(3.5, 0.4, 8, 32);
+      const collarMesh = new THREE.Mesh(collarGeo, blackMat);
+      collarMesh.rotation.x = Math.PI / 2;
+      collarMesh.position.set(0, 7.8, 0);
+      robotGroup.add(collarMesh);
+
+      const headGeo = new THREE.SphereGeometry(3.8, 32, 32);
+      robotHeadMesh = new THREE.Mesh(headGeo, brightBlueMat);
+      robotHeadMesh.position.set(0, 10.5, 0);
+      robotHeadMesh.castShadow = true;
+      robotGroup.add(robotHeadMesh);
+
+      const cheekGeo = new THREE.SphereGeometry(3.9, 16, 16);
+      const leftCheek = new THREE.Mesh(cheekGeo, whiteMat);
+      leftCheek.scale.set(0.4, 0.6, 0.8);
+      leftCheek.position.set(-1.8, 0, 1.2);
+      robotHeadMesh.add(leftCheek);
+
+      const rightCheek = leftCheek.clone();
+      rightCheek.position.x = 1.8;
+      robotHeadMesh.add(rightCheek);
+
+      const crestGroup = new THREE.Group();
+      crestGroup.position.set(0, 2.5, -1.5);
+      
+      const crestGeo1 = new THREE.ConeGeometry(1.2, 4.5, 16);
+      crestGeo1.rotateX(-0.5); 
+      const crestMesh1 = new THREE.Mesh(crestGeo1, deepBlueMat);
+      crestMesh1.position.set(0, 1.5, 0);
+      crestGroup.add(crestMesh1);
+
+      const crestGeo2 = new THREE.ConeGeometry(0.8, 3.5, 16);
+      crestGeo2.rotateX(-0.8); 
+      const crestMesh2 = new THREE.Mesh(crestGeo2, deepBlueMat);
+      crestMesh2.position.set(0, 0.8, -1.0);
+      crestGroup.add(crestMesh2);
+
+      robotHeadMesh.add(crestGroup);
+
+      const beakGeo = new THREE.ConeGeometry(1.0, 3.2, 16);
+      beakGeo.rotateX(Math.PI / 2); 
+      const beakMesh = new THREE.Mesh(beakGeo, orangeBeakMat);
+      beakMesh.position.set(0, -0.5, 3.6);
+      robotHeadMesh.add(beakMesh);
+
+      const eyeGeo = new THREE.SphereGeometry(0.8, 16, 16);
+      robotEyesLight = new THREE.MeshBasicMaterial({ color: 0x00ffff }); 
+
+      const leftEye = new THREE.Mesh(eyeGeo, robotEyesLight);
+      leftEye.position.set(-1.8, 0.4, 3.0);
+      robotHeadMesh.add(leftEye);
+
+      const rightEye = leftEye.clone();
+      rightEye.position.x = 1.8;
+      robotHeadMesh.add(rightEye);
+
+      const pupilGeo = new THREE.SphereGeometry(0.82, 16, 16);
+      const pupilMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.1 });
+      const leftPupil = new THREE.Mesh(pupilGeo, pupilMat);
+      leftPupil.scale.set(0.9, 0.9, 0.1);
+      leftPupil.position.set(-1.8, 0.4, 3.15);
+      robotHeadMesh.add(leftPupil);
+
+      const rightPupil = leftPupil.clone();
+      rightPupil.position.x = 1.8;
+      robotHeadMesh.add(rightPupil);
+
+      const shineGeo = new THREE.SphereGeometry(0.25, 8, 8);
+      const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const leftShine = new THREE.Mesh(shineGeo, shineMat);
+      leftShine.position.set(-1.5, 0.7, 3.75);
+      robotHeadMesh.add(leftShine);
+
+      const rightShine = leftShine.clone();
+      rightShine.position.x = 2.1;
+      robotHeadMesh.add(rightShine);
+
+      const wingGeo = new THREE.SphereGeometry(2.8, 32, 32);
+      
+      robotLeftWing = new THREE.Mesh(wingGeo, deepBlueMat);
+      robotLeftWing.scale.set(0.3, 1.8, 1.1); 
+      robotLeftWing.position.set(-4.8, 4.5, 0);
+      robotLeftWing.rotation.set(0.2, 0, 0.2); 
+      robotGroup.add(robotLeftWing);
+
+      const wingBarGeo = new THREE.BoxGeometry(0.4, 1.5, 1.8);
+      const whiteWingBar = new THREE.Mesh(wingBarGeo, whiteMat);
+      whiteWingBar.position.set(-1.0, -0.5, 0.5);
+      whiteWingBar.rotation.y = 0.2;
+      robotLeftWing.add(whiteWingBar);
+
+      const blackWingBar = new THREE.Mesh(wingBarGeo, blackMat);
+      blackWingBar.position.set(-1.0, -1.2, 0.5);
+      blackWingBar.rotation.y = 0.2;
+      robotLeftWing.add(blackWingBar);
+
+      robotRightWing = new THREE.Mesh(wingGeo, deepBlueMat);
+      robotRightWing.scale.set(0.3, 1.8, 1.1);
+      robotRightWing.position.set(4.8, 4.5, 0);
+      robotRightWing.rotation.set(0.2, 0, -0.2);
+      robotGroup.add(robotRightWing);
+
+      const whiteWingBarR = whiteWingBar.clone();
+      whiteWingBarR.position.x = 1.0;
+      robotRightWing.add(whiteWingBarR);
+
+      const blackWingBarR = blackWingBar.clone();
+      blackWingBarR.position.x = 1.0;
+      robotRightWing.add(blackWingBarR);
+
+      const tailGroup = new THREE.Group();
+      tailGroup.position.set(0, 2.5, -4.0);
+
+      const featherGeo = new THREE.BoxGeometry(2.5, 0.3, 5.0);
+      featherGeo.rotateX(0.25); 
+      const topFeather = new THREE.Mesh(featherGeo, deepBlueMat);
+      topFeather.position.set(0, 0, -1.0);
+      tailGroup.add(topFeather);
+
+      const tipGeo = new THREE.BoxGeometry(2.52, 0.32, 1.0);
+      const topFeatherTip = new THREE.Mesh(tipGeo, whiteMat);
+      topFeatherTip.position.set(0, -0.2, -3.2);
+      topFeatherTip.rotation.x = 0.25;
+      tailGroup.add(topFeatherTip);
+
+      robotGroup.add(tailGroup);
+
+      const wheelGeo = new THREE.CylinderGeometry(2.2, 2.2, 1.5, 24);
+      wheelGeo.rotateZ(Math.PI/2);
+
+      const leftWheel = new THREE.Mesh(wheelGeo, wheelMat);
+      leftWheel.position.set(-4.5, 1.0, 0);
+      leftWheel.castShadow = true;
+      robotGroup.add(leftWheel);
+
+      const rightWheel = new THREE.Mesh(wheelGeo, wheelMat);
+      rightWheel.position.set(4.5, 1.0, 0);
+      rightWheel.castShadow = true;
+      robotGroup.add(rightWheel);
+
+      scene.add(robotGroup);
+      robotGroup.visible = false; 
+    }
+
+    function setupSandboxDragHandlers(container) {
+      container.addEventListener('pointerdown', onPointerDown, false);
+      container.addEventListener('pointermove', onPointerMove, false);
+      container.addEventListener('pointerup', onPointerUp, false);
+      container.addEventListener('pointercancel', onPointerUp, false);
+    }
+
+    function onPointerDown(event) {
+      if (state.currentTab !== 'sandbox') return;
+
+      // Update pointer positions
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+
+      // Check intersection with any mesh inside sandboxGroup
+      const intersects = raycaster.intersectObjects(sandboxGroup.children, true);
+
+      if (intersects.length > 0) {
+        // Find topmost group/mesh directly belonging to sandboxGroup
+        let target = intersects[0].object;
+        while (target.parent && target.parent !== sandboxGroup) {
+          target = target.parent;
+        }
+
+        selectSandboxShape(target);
+
+        // Turn off OrbitControls so dragging objects doesn't spin the camera
+        controls.enabled = false;
+        isDraggingSandbox = true;
+        draggedSandboxObject = target;
+
+        // Establish dragging offset on a horizontal plane aligned at the mesh's Y height
+        dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, target.position.y, 0));
+        
+        if (raycaster.ray.intersectPlane(dragPlane, dragIntersectionPoint)) {
+          dragOffset.copy(target.position).sub(dragIntersectionPoint);
+        }
+      } else {
+        // Clicking off shapes deselects them
+        deselectSandboxShape();
+      }
+    }
+
+    function onPointerMove(event) {
+      if (state.currentTab !== 'sandbox') return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+      if (isDraggingSandbox && draggedSandboxObject) {
+        raycaster.setFromCamera(pointer, camera);
+        
+        if (raycaster.ray.intersectPlane(dragPlane, dragIntersectionPoint)) {
+          // Slide object coordinates along X & Z based on dragging vectors
+          const newX = dragIntersectionPoint.x + dragOffset.x;
+          const newZ = dragIntersectionPoint.z + dragOffset.z;
+
+          // Limit boundaries to remain safely inside print helper bed (150 x 150)
+          const limit = 70;
+          draggedSandboxObject.position.x = THREE.MathUtils.clamp(newX, -limit, limit);
+          draggedSandboxObject.position.z = THREE.MathUtils.clamp(newZ, -limit, limit);
+
+          selectionOutlineHelper.setFromObject(draggedSandboxObject);
+        }
+      }
+    }
+
+    function onPointerUp() {
+      if (state.currentTab !== 'sandbox') return;
+      
+      isDraggingSandbox = false;
+      draggedSandboxObject = null;
+      controls.enabled = true; // restore camera controls
+      recalculateSandboxDimensions();
+    }
+
+    function initThreeJS() {
+      const container = elements.canvasContainer;
+      const width = container.clientWidth || 500;
+      const height = container.clientHeight || 500;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color('#0f172a'); 
+
+      camera = new THREE.PerspectiveCamera(45, width / height, 1, 1000);
+      camera.position.set(0, 50, 75);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.setSize(width, height);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.maxPolarAngle = Math.PI / 2 - 0.01; 
+      controls.minDistance = 15;
+      controls.maxDistance = 180;
+
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+      scene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+      dirLight.position.set(30, 80, 40);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      scene.add(dirLight);
+
+      const fillLight = new THREE.DirectionalLight(0x0284c7, 0.4);
+      fillLight.position.set(-30, 20, -40);
+      scene.add(fillLight);
+
+      const gridHelper = new THREE.GridHelper(150, 15, 0x1e293b, 0x334155);
+      gridHelper.position.y = -0.1;
+      scene.add(gridHelper);
+
+      const bedGeo = new THREE.BoxGeometry(150, 0.5, 150);
+      const bedMat = new THREE.MeshPhongMaterial({
+        color: 0x1e293b,
+        shininess: 10,
+        transparent: true,
+        opacity: 0.35
+      });
+      const bedMesh = new THREE.Mesh(bedGeo, bedMat);
+      bedMesh.position.y = -0.3;
+      scene.add(bedMesh);
+
+      printedObjectsGroup = new THREE.Group();
+      scene.add(printedObjectsGroup);
+
+      // Initialize the sandbox group
+      sandboxGroup = new THREE.Group();
+      scene.add(sandboxGroup);
+      sandboxGroup.visible = false;
+
+      // Selection outline box helper
+      selectionOutlineHelper = new THREE.BoxHelper(new THREE.Mesh(), 0xf43f5e);
+      scene.add(selectionOutlineHelper);
+      selectionOutlineHelper.visible = false;
+
+      // Register Sandbox Drag Raycasters
+      setupSandboxDragHandlers(container);
+
+      // Create standing Robot mesh
+      createJayBot3DModel();
+
+      animate();
+
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    function onWindowResize() {
+      const container = elements.canvasContainer;
+      const width = container.clientWidth || 500;
+      const height = container.clientHeight || 500;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (controls) controls.update();
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    function exportSTL() {
+      const activeMeshes = [];
+      const exportGroup = (state.currentTab === 'sandbox') ? sandboxGroup : printedObjectsGroup;
+
+      if (exportGroup && exportGroup.children) {
+        exportGroup.children.forEach((node) => {
+          // If node is a mesh, grab it directly; if a group (Castle Spire, Mushroom), grab children recursively
+          if (node instanceof THREE.Mesh) {
+            activeMeshes.push(node);
+          } else if (node instanceof THREE.Group) {
+            node.children.forEach((subNode) => {
+              if (subNode instanceof THREE.Mesh) {
+                activeMeshes.push(subNode);
+              }
+            });
+          }
+        });
+      }
+
+      if (activeMeshes.length === 0) {
+        triggerModal(
+          "Empty Program!",
+          `<div class="space-y-2 text-slate-600 text-sm">
+            <p>Oops! There are no 3D objects on the printing bed to export.</p>
+            <p class="text-xs bg-sky-50 p-2 rounded-xl text-sky-700 font-bold">Add some coding blocks or place some sandbox shapes, hit 'Run Code!', and try exporting again! 🎨</p>
+          </div>`,
+          false
+        );
+        return;
+      }
+
+      const filename = `jaycode_project_${Date.now()}.stl`;
+      let stlContent = `solid JayCode_K5_Export\n`;
+
+      activeMeshes.forEach((mesh) => {
+        const geom = mesh.geometry.clone();
+        const nonIndexedGeom = geom.toNonIndexed();
+        const positions = nonIndexedGeom.attributes.position;
+
+        mesh.updateMatrixWorld(true);
+
+        const vA = new THREE.Vector3();
+        const vB = new THREE.Vector3();
+        const vC = new THREE.Vector3();
+        const cb = new THREE.Vector3();
+        const ab = new THREE.Vector3();
+
+        for (let i = 0; i < positions.count; i += 3) {
+          vA.fromBufferAttribute(positions, i).applyMatrix4(mesh.matrixWorld);
+          vB.fromBufferAttribute(positions, i + 1).applyMatrix4(mesh.matrixWorld);
+          vC.fromBufferAttribute(positions, i + 2).applyMatrix4(mesh.matrixWorld);
+
+          cb.subVectors(vC, vB);
+          ab.subVectors(vA, vB);
+          cb.cross(ab).normalize();
+
+          stlContent += `  facet normal ${cb.x.toExponential(6)} ${cb.z.toExponential(6)} ${(-cb.y).toExponential(6)}\n`;
+          stlContent += `    outer loop\n`;
+          stlContent += `      vertex ${vA.x.toFixed(4)} ${vA.z.toFixed(4)} ${(-vA.y).toFixed(4)}\n`;
+          stlContent += `      vertex ${vB.x.toFixed(4)} ${vB.z.toFixed(4)} ${(-vB.y).toFixed(4)}\n`;
+          stlContent += `      vertex ${vC.x.toFixed(4)} ${vC.z.toFixed(4)} ${(-vC.y).toFixed(4)}\n`;
+          stlContent += `    endloop\n`;
+          stlContent += `  endfacet\n`;
+        }
+
+        geom.dispose();
+        nonIndexedGeom.dispose();
+      });
+
+      stlContent += `endsolid JayCode_K5_Export\n`;
+
+      const blob = new Blob([stlContent], { type: 'text/plain;charset=utf-8' });
+      const downloadLink = document.createElement('a');
+      downloadLink.href = URL.createObjectURL(blob);
+      downloadLink.download = filename;
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+
+      confetti({
+        particleCount: 50,
+        spread: 40,
+        origin: { y: 0.8 }
+      });
+
+      triggerModal(
+        "🎉 STL File Created! 🎉",
+        `<div class="space-y-3 font-medium text-slate-600 text-sm">
+          <p>Fantastic job! Your custom design project is ready for printing.</p>
+          <div class="bg-blue-50 border border-blue-200 text-blue-800 p-3 rounded-xl text-xs">
+            <strong>Next Steps:</strong> Open this .stl file in your slicer (like Robo Print, Cura, or PrusaSlicer) and hit Print!
+          </div>
+        </div>`
+      );
+    }
+
+    elements.downloadBtn.addEventListener('click', exportSTL);
+
+    window.onload = function() {
+      initThreeJS();
+      setTab('robot');
+      setBlockCategory('shapes');
+
+      runNozzlePreviewAnimation('add_cube');
+
+      setTimeout(() => {
+        startTour();
+      }, 800);
+    };
+  </script>
+</body>
+</html>
